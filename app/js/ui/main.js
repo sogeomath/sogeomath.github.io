@@ -395,5 +395,8 @@
   app.render();
   app.undoStore = new SG.UndoStore(app);
   app.undoStore.load(app.S.objects.length > 0 || app.ink.strokes.length > 0);
-  SG.ExportHTML.receive(app).catch((e) => console.warn(e));
+  SG.ExportHTML.receive(app).catch((e) => console.warn(e)).then(() => {
+    SG.Share.ready();
+    SG.Share.welcome(() => { if (!app.S.objects.length && !app.ink.strokes.length) return { url: SG.Share.SITE, lost: 0 }; const d = SG.ExportHTML.data(app); return SG.Share.link({ file: d.file, name: d.name, fileName: d.fileName, images: d.images, size: d.size }, 'edit', d.home); });
+  });
 })(globalThis.SG = globalThis.SG || {});

@@ -139,6 +139,7 @@
     const S = app.S;
     let o = S.get(prm.target);
     if (SG.Params && (!o || prm.key == null || ['val', 'value'].includes(prm.key))) o = SG.Params.find(S, prm.target) || o;
+    if (o && o.type === 'point' && o.def.kind === 'folded' && prm.key === 'angle') o = S.map.get(o.def.fold) || o; // 用折起来的点代表翻折
     if (o && o.type === 'point' && o.def.kind === 'solidVertex') o = S.map.get(o.def.solid) || o; // 用顶点名代表立体
     if (!o) throw new Error('找不到动点 "' + prm.target + '"');
     const ps = S.params(o);

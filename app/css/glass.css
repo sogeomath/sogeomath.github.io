@@ -281,3 +281,6 @@ body.board.pen-vis:not(.pen-on) #status { bottom: var(--st); }
 @media (max-height: 700px) { #toolbar { padding: 5px 6px; gap: 0; } #toolbar .cat { padding: 3px 2px 2px; gap: 1px; border-radius: 12px; } #toolbar .cat svg { width: 20px; height: 20px; } #toolbar .cat span { font-size: 11px; line-height: 1.35; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { :root { --float: rgba(255, 255, 255, .96); } }
+
+/* 欢迎提示、复制链接 */
+.tip { line-height: 1.85; } .tip p { margin: 0 0 12px; } .tip-site { margin: 4px 0 16px; padding: 16px 18px; border-radius: 16px; background: linear-gradient(120deg, rgba(47, 107, 235, .13), rgba(246, 176, 76, .16)); } .tip-site small { display: block; color: var(--muted); } .tip-site b { font-size: clamp(22px, 6vw, 31px); line-height: 1.35; letter-spacing: -.01em; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; } .tip .tip-copy { display: block; width: 100%; min-height: 46px; font-size: 16px; font-weight: 600; color: var(--accent); border-color: rgba(47, 107, 235, .45); } .vw-out { margin-top: 10px; line-height: 1.7; }

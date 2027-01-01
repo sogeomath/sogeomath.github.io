@@ -8,11 +8,13 @@
   const { UI } = SG;
   const { h } = UI;
   const FILES = ['core/vec', 'core/exact', 'core/style', 'core/scene', 'core/solids', 'core/measure', 'core/commands', 'core/textvars', 'core/shapes', 'render/camera', 'render/renderer', 'render/backend', 'core/figs', 'core/flat', 'core/params',
-    'ui/dom', '#stubs', 'ui/select', 'ui/app', 'ui/tools', 'ui/interact', 'ui/panels', 'ui/textui', 'ui/viewctl', 'ai/prompt', 'ai/problem', 'ui/actions', 'ui/controls', 'ui/hud', 'ui/problem-ui', 'ui/ink', 'ui/motion', 'ui/viewer'];
+    'ui/dom', '#stubs', 'ui/select', 'ui/app', 'ui/tools', 'ui/interact', 'ui/panels', 'ui/textui', 'ui/viewctl', 'ai/prompt', 'ai/problem', 'ui/actions', 'ui/controls', 'ui/hud', 'ui/problem-ui', 'ui/ink', 'ui/motion', 'ui/share', 'ui/viewer'];
   const CSS = ['fonts', 'style', 'glass', 'viewer'], FONTS = ['icons', 'arrows', 'inter', 'sans-ui-400', 'sans-ui-600'];
   // 看图用不到的模块：换成空壳。设置不读也不写，互不影响
   const STUBS = "(function(SG){SG.viewOnly=true;SG.UI.LS.get=function(k,d){return d};SG.UI.LS.set=function(){};SG.Keys={list:function(){return[]},has:function(){return false}};SG.InkAI=function(){return new Proxy({},{get:function(){return function(){return null}}})};SG.Quick={render:function(){},actions:function(){return[]}}})(globalThis.SG);";
 
+  // 加载画面放在最前面，后面的字体、程序还没下载完就能看到
+  const BOOT = '<div id="boot"><style>#boot{position:fixed;inset:0;z-index:9999;display:grid;place-content:center;justify-items:center;gap:16px;background:linear-gradient(180deg,#d3e2ff,#f2f6ff);color:#17305f;font:600 17px/1.7 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;text-align:center;transition:opacity .3s}#boot.off{opacity:0;pointer-events:none}#boot i{width:44px;height:44px;border-radius:50%;border:4px solid #b7cdfb;border-top-color:#2457e6;animation:bt .9s linear infinite}@keyframes bt{to{transform:rotate(1turn)}}#boot u{display:block;width:220px;height:6px;border-radius:6px;background:#c6d8fb;overflow:hidden}#boot u::after{content:"";display:block;height:100%;width:var(--w,8%);border-radius:6px;background:#2457e6;transition:width .4s}#boot small{min-height:3.4em;max-width:19em;font-weight:400;font-size:14px;color:#4c6190}#boot button{font:inherit;padding:8px 22px;border:0;border-radius:99px;background:#2457e6;color:#fff}</style><i></i><span>正在打开这张图…</span><u></u><small></small></div>';
   const url = (p) => p + (window.SG_VER ? '?v=' + window.SG_VER : '');
   async function get(p, type) {
     let r;
@@ -39,7 +41,7 @@
     let style = css.join('\n').split('\n').filter((l) => !l.includes('sans-ext-')).join('\n');
     FONTS.forEach((f, i) => { style = style.split('../fonts/' + f + '.woff2').join('data:font/woff2;base64,' + fonts[i]); });
     const json = JSON.stringify(D).replace(/</g, '\\u003c').replace(/[\u2028\u2029]/g, (c) => '\\u' + c.charCodeAt(0).toString(16));
-    return '<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>' + UI.esc(D.name) + '</title>\n<style>\n' + style.replace(/<\/style/gi, '<\\/style') + '\n</style>\n</head>\n<body class="viewer">\n' +
+    return '<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>' + UI.esc(D.name) + '</title>\n</head>\n<body class="viewer">\n' + BOOT + '\n<style>\n' + style.replace(/<\/style/gi, '<\\/style') + '\n</style>\n' +
       '<noscript>请用浏览器打开，并允许运行脚本。</noscript>\n<script>window.SG_PREFIX="sgview.";window.SG_DATA=' + json + ';</script>\n' + js.map((s) => '<script>\n' + s + '\n</script>').join('\n') + '\n</body>\n</html>\n';
   }
   async function save(app, name) { UI.download(name + '.html', await build(app), 'text/html'); }
@@ -86,14 +88,17 @@
       try { await take({ tab: m[1], data: JSON.parse(await unpack(m[2])) }); } catch (e) { console.warn(e); UI.toast('带过来的图读不出来，请在那个文件里改用“下载 .json”', 'err', 6000); }
       return;
     }
-    if (!window.opener) { UI.toast('没有收到图，请回到那个文件再点一次', 'err', 6000); return; }
+    if (!window.opener) { SG.Share.ready(); UI.toast('没有收到图，请回到那个文件再点一次', 'err', 6000); return; }
+    return new Promise((over) => {
     const from = window.opener;
-    const got = (e) => { if (e.source !== from || !e.data || e.data.sogeo !== 'file' || !e.data.data) return; window.removeEventListener('message', got); clearTimeout(late); take({ tab: m[1], data: e.data.data }); };
-    const late = setTimeout(() => { window.removeEventListener('message', got); UI.toast('没有收到图，请回到那个文件再点一次', 'err', 6000); }, 8000);
+    const got = (e) => { if (e.source !== from || !e.data || e.data.sogeo !== 'file' || !e.data.data) return; window.removeEventListener('message', got); clearTimeout(late); take({ tab: m[1], data: e.data.data }).then(over, over); };
+    const late = setTimeout(() => { window.removeEventListener('message', got); UI.toast('没有收到图，请回到那个文件再点一次', 'err', 6000); over(); }, 8000);
     window.addEventListener('message', got);
     from.postMessage({ sogeo: 'ready' }, '*'); // 只说"我好了"，不带任何内容
+    });
   }
   async function accept(app, { tab, data: d }) {
+    SG.Share.ready();
     if (!(await SG.Archive.guard(app))) return; // 画布上有没存过的图：先问要不要存档
     const f = d.file || d;
     app.loadData(f);

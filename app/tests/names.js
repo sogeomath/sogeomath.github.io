@@ -30,6 +30,8 @@ const path = require('path'), assert = require('assert');
 
   step('以前存的图名字不变，用题目的叫法也找得到');
   r = await page.evaluate(() => { const a = SG.app, d = JSON.parse(JSON.stringify(a.fileData()).replace(/"P-ABCD"/g, '"多面体PABCD"')); a.loadData(d); const o = a.S.objects.find((x) => x.type === 'solid'); return [o.name, a.C.solid('P-ABCD') === o.id]; }); assert.deepStrictEqual(r, ['多面体PABCD', true]);
+  step('翻折可以起名，滑动条、按钮能找到它');
+  for (const nm of ['翻折1', null]) { r = await page.evaluate((nm) => { const a = SG.app; a.S.clear(); a.afterChange(); SG.AIPrompt.execute(a, [{ op: 'point', name: 'A', coord: [2, 0, 0] }, { op: 'point', name: 'B', coord: [2, 2, 0] }, { op: 'point', name: 'C', coord: [0, 2, 0] }, { op: 'point', name: 'D', coord: [0, 0, 0] }, { op: 'polygon', points: ['A', 'B', 'C', 'D'] }, { op: 'fold', face: ['A', 'B', 'D'], axis: ['B', 'D'], angle: 60, name: nm || undefined }]); return (nm ? [nm, 'A'] : ['折叠 BD', '翻折BD', 'A']).map((t) => { const q = SG.Problem.resolveParam(a, { target: t, key: 'angle' }); SG.Problem.setP(a, q, 90); a.S.recompute(); return q.o.type + Math.round(a.S.get('A').v[2] * 1000); }); }, nm); assert.ok(r.every((x) => x === 'fold1414'), r.join()); }
   assert.deepStrictEqual(errors, []);
   console.log('names test passed');
   await b.close();

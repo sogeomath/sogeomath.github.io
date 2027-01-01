@@ -108,6 +108,19 @@
       if (e > 0.001) { const s = k0 * (wide ? 0.6 : 0.58), rot = 0.3, q = K.pts.map((v) => { const w = sub(v, K.o), x = dot(w, K.x), y = dot(w, K.y), f = [T[0] + s * (x * Math.cos(rot) - y * Math.sin(rot)), T[1] - s * (x * Math.sin(rot) + y * Math.cos(rot))], o = C.p(v); return [mix(o[0], f[0], e), mix(o[1], f[1], e)]; }); g.save(); g.shadowColor = 'rgba(160,90,20,.28)'; g.shadowBlur = 34 * e; g.shadowOffsetY = 16 * e; plate(g, q, 1); g.restore(); stroke(g, q, { close: true, c: RUST, w: 2.4 }); q.forEach((v) => dot2(g, v, 3.4, RUST)); }
       say(e > 0.5 ? 1 : 0);
     },
+    function fold(g, W, H, p, k0, say) { // 正方形沿对角线折起来
+      const phi = 90 * seg(p, 0.1, 0.5) + 42 * seg(p, 0.64, 0.84) - 42 * seg(p, 0.86, 1), f = phi * RAD, R = 1.42, O = [0, 0, 0], B = [0, R, 0], D = [0, -R, 0], Cc = [-R, 0, 0], A0 = [R, 0, 0], A = [R * Math.cos(f), 0, R * Math.sin(f)], C = camera(38 + p * 16, 21, W / 2, H * 0.6, k0 * 1.04), T = { up: [A, B, D], low: [Cc, B, D] };
+      const behind = (v, t) => { // 点 v 是不是被三角形 t 挡住
+        const [a, b, c] = t, q = C.p(v), [x, y, z] = t.map(C.p), den = (y[0] - x[0]) * (z[1] - x[1]) - (z[0] - x[0]) * (y[1] - x[1]); if (Math.abs(den) < 1) return false;
+        const u = ((q[0] - x[0]) * (z[1] - x[1]) - (z[0] - x[0]) * (q[1] - x[1])) / den, w = ((y[0] - x[0]) * (q[1] - x[1]) - (q[0] - x[0]) * (y[1] - x[1])) / den; if (u < 0.005 || w < 0.005 || u + w > 0.995) return false;
+        return dot(add(a, add(mul(sub(b, a), u), mul(sub(c, a), w))), C.d) > dot(v, C.d) + 0.01;
+      };
+      const wire = (a, b, o) => { let run = [a], h = null; for (let i = 0; i < 40; i++) { const m = lerp(a, b, (i + 0.5) / 40), x = behind(m, T.up) || behind(m, T.low), e = lerp(a, b, (i + 1) / 40); if (h !== null && x !== h) { stroke(g, run.map(C.p), Object.assign({}, o, { dash: h || o.dash })); run = [run[run.length - 1]]; } h = x; run.push(e); } stroke(g, run.map(C.p), Object.assign({}, o, { dash: h || o.dash })); };
+      if (phi > 1) { stroke(g, [B, A0, D].map(C.p), { w: 1.5, dash: true, a: 0.35 }); const arc = []; for (let i = 0; i <= 30; i++) { const t = (f * i) / 30; arc.push(C.p([R * Math.cos(t), 0, R * Math.sin(t)])); } stroke(g, arc, { c: RUST, w: 1.4, dash: true, a: 0.6 }); }
+      const low = () => { path(g, T.low.map(C.p), true); g.fillStyle = 'rgba(90,140,245,.3)'; g.fill(); }, up = () => plate(g, T.up.map(C.p), 0.9), first = dot(add(A, O), C.d) < dot(add(Cc, O), C.d); if (first) { up(); low(); } else { low(); up(); }
+      const w = { w: 2.3 }, bl = { c: BLUE, w: 2 }; for (const [a, b] of [[B, Cc], [Cc, D], [B, D], [A, B], [A, D]]) wire(a, b, w); wire(A, O, bl); wire(Cc, O, bl); if (phi > 8) wire(A, Cc, { c: RUST, w: 2.2 });
+      const o2 = C.p(O), put = (v, n, dx, dy, c) => { const q = C.p(v); dot2(g, q, 3.2, c); label(g, n, q[0] + dx, q[1] + dy, { z: 21, c }); }; put(A, 'A', 0, -20); put(B, 'B', 18, 6); put(Cc, 'C', -4, -19); put(D, 'D', -18, 6); put(O, 'O', 3, 20, BLUE); void o2; say(Math.round(phi));
+    },
     function spheres(g, W, H, p, k0, say) { // 内切、棱切、外接
       const S = cube(0.88), r = [0, 1, Math.SQRT2, Math.sqrt(3)], q = seg(p, 0.06, 0.26) + seg(p, 0.42, 0.58) + seg(p, 0.72, 0.88), i = Math.min(2, Math.floor(q)), R = 0.88 * mix(r[i], r[i + 1], q - i), C = camera(26 + p * 30, 16, W / 2, H / 2, k0);
       ball(g, C, [0, 0, 0], R, 0.9, R > 0.9); edges(g, S, C, { w: 2.2, only: 'back' }); edges(g, S, C, { w: 2.2, only: 'front' }); dot2(g, C.p([0, 0, 0]), 3.2, BLUE); label(g, 'O', C.p([0, 0, 0])[0] + 15, C.p([0, 0, 0])[1] - 12, { z: 20, c: BLUE });

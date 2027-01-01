@@ -4,12 +4,12 @@
  *   node sogeo.js make spec.json -o 图.html [--image 题目.png ...] [--force]
  *   node sogeo.js edit 旧图.html spec.json -o 新图.html [--image ...]
  *   node sogeo.js describe 图.html            看图里有什么（改图之前先看）
- *   node sogeo.js check 图.html [--offline]   用真实的鼠标操作检查，并放到网站上再验一遍；也可以写发布后的网址
+ *   node sogeo.js check 图.html               用真实的鼠标操作检查，不需要联网；也可以写发布后的网址
  * 需要 Playwright 和 Chromium。退出码：0 正常；1 失败；2 生成了，但有问题要处理。
  */
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), { execSync } = require('child_process'), { pathToFileURL } = require('url');
-const SITE = process.env.SOGEO_SITE || 'https://sogeomath.github.io/app/', ENGINE = path.join(__dirname, '..', 'assets', 'engine.html');
+const ENGINE = path.join(__dirname, '..', 'assets', 'engine.html');
 const say = (...a) => console.log(...a), die = (m) => { console.error('✗ ' + m); process.exit(1); };
 
 function playwright() {
@@ -146,7 +146,7 @@ async function check(a) {
   if (web) {
     const t = await b.newPage(); await t.goto(url, { timeout: 45000 }).catch((e) => die('网址打不开：' + e.message.split('\n')[0])); await t.waitForTimeout(2500);
     pack = await t.evaluate(() => window.SG_DATA || null).catch(() => null); const inner = !pack && (await Promise.all(t.frames().map((x) => x.evaluate(() => !!window.SG_DATA).catch(() => false)))).some(Boolean); await t.close();
-    if (!pack) { await b.close(); die(inner ? '平台把网页套在了小框里，脚本查不了。请用你的浏览器打开这个网址，亲手试：转图、拖滑动条、点“编辑”能不能跳过去。' : '这个网址打开后不是 Sogeo 的图，确认发布的是生成的那个 HTML。'); }
+    if (!pack) { await b.close(); die(inner ? '平台把网页套在了小框里，脚本查不了。请用你的浏览器打开这个网址，亲手试：能不能转图、拖滑动条。' : '这个网址打开后不是 Sogeo 的图，确认发布的是生成的那个 HTML。'); }
   }
   const open = async (o, label) => { const c = await b.newContext(Object.assign({ reducedMotion: 'reduce' }, o)), p = await c.newPage(), errs = []; p.setDefaultTimeout(8000); p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/ERR_|Failed to load/.test(m.text())) errs.push(m.text()); }); await p.goto(url); await p.waitForFunction(() => window.SG && SG.app && SG.app.dl, null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(500); R.ok(await p.evaluate(() => !!(window.SG && SG.app && SG.app.dl)), label + '能打开'); await p.evaluate(inPage); return { c, p, errs }; };
   const q = (p, fn, x) => p.evaluate(fn, x);
@@ -170,23 +170,13 @@ async function check(a) {
   say('\n【2】手机上打开');
   const ph = await open({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }, '手机上'), P1 = await q(ph.p, () => __chk.look()); R.ok(!P1.out.length, '标签都在画面里', P1.out.join('、')); await ph.p.screenshot({ path: stem + '.检查-手机.png' }); await controls(ph.p, R, '手机：', true); errs.push(...ph.errs); await ph.c.close();
 
-  say('\n【3】右上角跳转，放到网站上再验一遍');
+  say('\n【3】右上角的按钮');
   for (const [k, w] of [['board', '黑板'], ['pen', '批注'], ['ai', 'AI 辅助'], ['edit', '编辑']]) R.ok(await p.locator('#topbar [data-act="go:' + k + '"]').isVisible(), '有“' + w + '”按钮');
-  let up = !a.offline;
-  if (up) { const t = await c.newPage(); try { const r = await t.goto(SITE, { timeout: 30000 }); up = r && r.ok(); } catch (e) { up = false; R.hint('网站打不开（' + e.message.split('\n')[0].slice(0, 120) + '）'); } await t.close(); }
-  if (!up) R.hint('没有联网验证：这台机器打不开 ' + SITE + '，这一步跳过了，要告诉用户');
-  else {
-    await p.click('#topbar [data-act="go:edit"]'); await p.waitForSelector('#modal:not(.hidden)'); R.ok(await p.isVisible('#modal .vw-copy') && await p.isVisible('#modal .vw-save'), '有“复制链接”和“下载”'); const [w] = await Promise.all([c.waitForEvent('page', { timeout: 15000 }), p.click('#modal .foot .primary')]); const we = []; w.setDefaultTimeout(15000); w.on('pageerror', (e) => we.push(e.message));
-    const came = await w.waitForFunction((n) => window.SG && SG.app && SG.app.S.objects.length === n, n0, { timeout: 30000 }).then(() => true, () => false); await w.waitForTimeout(700);
-    R.ok(w.url().startsWith(SITE) && came, '点“编辑”跳到网站，图完整带过去', '网站上有 ' + (await q(w, () => (window.SG && SG.app ? SG.app.S.objects.length : 0)).catch(() => 0)) + ' 个对象，应有 ' + n0);
-    const pics = (pack.images || []).length, got = came ? await q(w, () => ((SG.app.problem && SG.app.problem.images) || []).length) : 0;
-    if (pics) { if (got === pics) R.ok(true, pics + ' 张题目照片也带过去了'); else { R.hint(pics + ' 张题目照片没有带到网站上（' + (pics > 3 ? '超过 3 张' : '压缩后还是太大') + '），网站会提示用户，图不受影响'); await w.click('#modal .foot .primary').catch(() => {}); } }
-    if (came) { await q(w, inPage); const W = await q(w, () => __chk.look()); R.ok(!(await q(w, () => __chk.dead())).length && W.ink > 200, '网站上画得出来'); R.ok(W.labels >= L.labels, '网站上标签齐全'); await w.screenshot({ path: stem + '.检查-网站.png' }); await controls(w, R, '网站：', false); }
-    errs.push(...we.map((e) => '网站：' + e)); await w.close();
-  }
+  await p.click('#topbar [data-act="go:edit"]'); await p.waitForSelector('#modal:not(.hidden)'); R.ok(await p.isVisible('#modal .vw-copy') && await p.isVisible('#modal .vw-save'), '有“复制链接”和“下载”');
+  R.ok(await p.waitForFunction(() => /#open=edit:\w/.test((document.querySelector('#modal .foot a.primary') || {}).href || ''), null, { timeout: 15000 }).then(() => true, () => false), '图已经装进跳转的链接'); // 只看链接做好了没有，不打开网站
   R.ok(!errs.length, '全程没有报错', [...new Set(errs)].slice(0, 4).join('；'));
   await b.close();
-  say('\n截图：' + ['电脑', '手机', '网站'].map((x) => stem + '.检查-' + x + '.png').filter((x) => fs.existsSync(x)).join('\n      '));
+  say('\n截图：' + ['电脑', '手机'].map((x) => stem + '.检查-' + x + '.png').filter((x) => fs.existsSync(x)).join('\n      '));
   say(R.bad.length ? '\n✗ 有 ' + R.bad.length + ' 处不对：\n- ' + R.bad.join('\n- ') : '\n✓ 全部通过' + (R.warn.length ? '（另有 ' + R.warn.length + ' 条提示，见上面的“·”）' : '') + '。请再看一遍截图。');
   process.exit(R.bad.length ? 1 : 0);
 }

@@ -6,7 +6,7 @@
   <title>Sogeo 立体几何绘图器</title>
   <script>
     // 浏览器会把旧网页留 10 分钟：打开时核对版本，旧了就自动换成最新的（每个新版本只换一次，不会反复刷新）
-    window.SG_VER = "486665fabf320139";
+    window.SG_VER = "67d4b882b302385d";
     if (/^http/.test(location.protocol)) (async function () {
       try {
         var r = await fetch('version.txt', { cache: 'no-store' }), v = r.ok ? (await r.text()).trim() : '';
@@ -18,11 +18,19 @@
     })();
   </script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22 width=%2234%22 height=%2234%22 aria-hidden=%22true%22%3E%3Cdefs%3E%3ClinearGradient id=%22lgA%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%2323407e%22/%3E%3Cstop offset=%22.55%22 stop-color=%22%2314264f%22/%3E%3Cstop offset=%221%22 stop-color=%22%230b1530%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22lgB%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23fff%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23cfe3ff%22/%3E%3Cstop offset=%221%22 stop-color=%22%236fa8ff%22/%3E%3C/linearGradient%3E%3CradialGradient id=%22lgC%22 cx=%22.3%22 cy=%22.1%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%239cc4ff%22 stop-opacity=%22.55%22/%3E%3Cstop offset=%221%22 stop-color=%22%239cc4ff%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect x=%221%22 y=%221%22 width=%2238%22 height=%2238%22 rx=%2211.5%22 fill=%22url%28%23lgA%29%22/%3E%3Crect x=%221%22 y=%221%22 width=%2238%22 height=%2238%22 rx=%2211.5%22 fill=%22url%28%23lgC%29%22/%3E%3Crect x=%221.5%22 y=%221.5%22 width=%2237%22 height=%2237%22 rx=%2211%22 fill=%22none%22 stroke=%22%23fff%22 stroke-opacity=%22.22%22/%3E%3Cpath d=%22M10.5 14.5v11M29.5 14.5v11M20 20v11%22 stroke=%22%239cc4ff%22 stroke-opacity=%22.5%22 stroke-width=%221.2%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M29.5 14.5L20 9l-9.5 5.5L20 20l9.5 5.5L20 31l-9.5-5.5%22 fill=%22none%22 stroke=%22url%28%23lgB%29%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="css/fonts.css?v=486665fabf320139">
-  <link rel="stylesheet" href="css/style.css?v=486665fabf320139">
-  <link rel="stylesheet" href="css/glass.css?v=486665fabf320139">
 </head>
 <body>
+  <div id="boot"><style>#boot{position:fixed;inset:0;z-index:9999;display:grid;place-content:center;justify-items:center;gap:16px;background:linear-gradient(180deg,#d3e2ff,#f2f6ff);color:#17305f;font:600 17px/1.7 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;text-align:center;transition:opacity .3s}#boot.off{opacity:0;pointer-events:none}#boot i{width:44px;height:44px;border-radius:50%;border:4px solid #b7cdfb;border-top-color:#2457e6;animation:bt .9s linear infinite}@keyframes bt{to{transform:rotate(1turn)}}#boot u{display:block;width:220px;height:6px;border-radius:6px;background:#c6d8fb;overflow:hidden}#boot u::after{content:"";display:block;height:100%;width:var(--w,8%);border-radius:6px;background:#2457e6;transition:width .4s}#boot small{min-height:3.4em;max-width:19em;font-weight:400;font-size:14px;color:#4c6190}#boot button{font:inherit;padding:8px 22px;border:0;border-radius:99px;background:#2457e6;color:#fff}</style><i></i><span>正在加载…</span><u></u><small></small></div>
+  <script>
+    // 加载画面：程序一到就往前走；等久了、有文件没下载成功时说一声。图在网址里，重新加载不会丢
+    (function () { var b = document.getElementById('boot'), n = 0, t = b.querySelector('small'); if (/^#open=/.test(location.hash)) b.querySelector('span').textContent = '正在打开你的图…';
+      addEventListener('load', function (e) { if (e.target.tagName === 'SCRIPT') b.style.setProperty('--w', Math.min(96, 8 + (++n / 50) * 88) + '%'); }, true);
+      addEventListener('error', function (e) { if (e.target.tagName === 'SCRIPT' && b.isConnected) { t.innerHTML = '有文件没有下载成功，图没有丢。<br>'; var k = document.createElement('button'); k.textContent = '重新加载'; k.onclick = function () { location.reload(); }; t.appendChild(k); } }, true);
+      setTimeout(function () { if (b.isConnected && !t.firstChild) t.textContent = '网络有点慢，还在加载，没有卡住。图不会丢，再等一下。'; }, 7000); })();
+  </script>
+  <link rel="stylesheet" href="css/fonts.css?v=67d4b882b302385d">
+  <link rel="stylesheet" href="css/style.css?v=67d4b882b302385d">
+  <link rel="stylesheet" href="css/glass.css?v=67d4b882b302385d">
   <header id="topbar">
     <div class="brand"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#23407e"/><stop offset=".55" stop-color="#14264f"/><stop offset="1" stop-color="#0b1530"/></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#cfe3ff"/><stop offset="1" stop-color="#6fa8ff"/></linearGradient><radialGradient id="lgC" cx=".3" cy=".1" r=".8"><stop offset="0" stop-color="#9cc4ff" stop-opacity=".55"/><stop offset="1" stop-color="#9cc4ff" stop-opacity="0"/></radialGradient></defs><rect x="1" y="1" width="38" height="38" rx="11.5" fill="url(#lgA)"/><rect x="1" y="1" width="38" height="38" rx="11.5" fill="url(#lgC)"/><rect x="1.5" y="1.5" width="37" height="37" rx="11" fill="none" stroke="#fff" stroke-opacity=".22"/><path d="M10.5 14.5v11M29.5 14.5v11M20 20v11" stroke="#9cc4ff" stroke-opacity=".5" stroke-width="1.2" stroke-linecap="round"/><path d="M29.5 14.5L20 9l-9.5 5.5L20 20l9.5 5.5L20 31l-9.5-5.5" fill="none" stroke="url(#lgB)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nm"><b>SOGEO</b><span>立体几何绘图器</span></span></div>
     <div class="group">
@@ -125,56 +133,57 @@
   <input type="file" id="fileInput" accept=".json,.html,.htm,application/json,text/html" class="hidden">
 
   <!-- 核心（无 DOM 依赖） -->
-  <script src="js/core/vec.js?v=486665fabf320139"></script>
-  <script src="js/core/exact.js?v=486665fabf320139"></script>
-  <script src="js/core/style.js?v=486665fabf320139"></script>
-  <script src="js/core/scene.js?v=486665fabf320139"></script>
-  <script src="js/core/solids.js?v=486665fabf320139"></script>
-  <script src="js/core/measure.js?v=486665fabf320139"></script>
-  <script src="js/core/commands.js?v=486665fabf320139"></script>
-  <script src="js/core/textvars.js?v=486665fabf320139"></script>
-  <script src="js/core/shapes.js?v=486665fabf320139"></script>
+  <script src="js/core/vec.js?v=67d4b882b302385d"></script>
+  <script src="js/core/exact.js?v=67d4b882b302385d"></script>
+  <script src="js/core/style.js?v=67d4b882b302385d"></script>
+  <script src="js/core/scene.js?v=67d4b882b302385d"></script>
+  <script src="js/core/solids.js?v=67d4b882b302385d"></script>
+  <script src="js/core/measure.js?v=67d4b882b302385d"></script>
+  <script src="js/core/commands.js?v=67d4b882b302385d"></script>
+  <script src="js/core/textvars.js?v=67d4b882b302385d"></script>
+  <script src="js/core/shapes.js?v=67d4b882b302385d"></script>
   <!-- 渲染 -->
-  <script src="js/render/camera.js?v=486665fabf320139"></script>
-  <script src="js/render/renderer.js?v=486665fabf320139"></script>
-  <script src="js/render/backend.js?v=486665fabf320139"></script>
+  <script src="js/render/camera.js?v=67d4b882b302385d"></script>
+  <script src="js/render/renderer.js?v=67d4b882b302385d"></script>
+  <script src="js/render/backend.js?v=67d4b882b302385d"></script>
   <!-- 界面 -->
-  <script src="js/lib/marked.min.js?v=486665fabf320139"></script>
-  <script src="js/lib/purify.min.js?v=486665fabf320139"></script>
-  <script src="js/core/figs.js?v=486665fabf320139"></script>
-  <script src="js/core/flat.js?v=486665fabf320139"></script>
-  <script src="js/core/params.js?v=486665fabf320139"></script>
-  <script src="js/ui/dom.js?v=486665fabf320139"></script>
-  <script src="js/ui/select.js?v=486665fabf320139"></script>
-  <script src="js/ui/md.js?v=486665fabf320139"></script>
-  <script src="js/ui/app.js?v=486665fabf320139"></script>
-  <script src="js/ui/tools.js?v=486665fabf320139"></script>
-  <script src="js/ui/toolprefs.js?v=486665fabf320139"></script>
-  <script src="js/ui/interact.js?v=486665fabf320139"></script>
-  <script src="js/ui/quick.js?v=486665fabf320139"></script>
-  <script src="js/ui/panels.js?v=486665fabf320139"></script>
-  <script src="js/ui/textui.js?v=486665fabf320139"></script>
-  <script src="js/ui/joystick.js?v=486665fabf320139"></script>
-  <script src="js/ui/viewctl.js?v=486665fabf320139"></script>
-  <script src="js/ai/prompt.js?v=486665fabf320139"></script>
-  <script src="js/ai/client.js?v=486665fabf320139"></script>
-  <script src="js/ai/keys.js?v=486665fabf320139"></script>
-  <script src="js/ai/vault.js?v=486665fabf320139"></script>
-  <script src="js/ai/problem.js?v=486665fabf320139"></script>
-  <script src="js/ui/actions.js?v=486665fabf320139"></script>
-  <script src="js/ui/controls.js?v=486665fabf320139"></script>
-  <script src="js/ui/hud.js?v=486665fabf320139"></script>
-  <script src="js/ui/models.js?v=486665fabf320139"></script>
-  <script src="js/ui/ai-panel.js?v=486665fabf320139"></script>
-  <script src="js/ui/archive.js?v=486665fabf320139"></script>
-  <script src="js/ui/problem-ui.js?v=486665fabf320139"></script>
-  <script src="js/ui/board.js?v=486665fabf320139"></script>
-  <script src="js/ui/ink-ai.js?v=486665fabf320139"></script>
-  <script src="js/ui/ink.js?v=486665fabf320139"></script>
-  <script src="js/ui/export.js?v=486665fabf320139"></script>
-  <script src="js/ui/export-html.js?v=486665fabf320139"></script>
-  <script src="js/ui/motion.js?v=486665fabf320139"></script>
-  <script src="js/ui/undostore.js?v=486665fabf320139"></script>
-  <script src="js/ui/main.js?v=486665fabf320139"></script>
+  <script src="js/lib/marked.min.js?v=67d4b882b302385d"></script>
+  <script src="js/lib/purify.min.js?v=67d4b882b302385d"></script>
+  <script src="js/core/figs.js?v=67d4b882b302385d"></script>
+  <script src="js/core/flat.js?v=67d4b882b302385d"></script>
+  <script src="js/core/params.js?v=67d4b882b302385d"></script>
+  <script src="js/ui/dom.js?v=67d4b882b302385d"></script>
+  <script src="js/ui/select.js?v=67d4b882b302385d"></script>
+  <script src="js/ui/md.js?v=67d4b882b302385d"></script>
+  <script src="js/ui/app.js?v=67d4b882b302385d"></script>
+  <script src="js/ui/tools.js?v=67d4b882b302385d"></script>
+  <script src="js/ui/toolprefs.js?v=67d4b882b302385d"></script>
+  <script src="js/ui/interact.js?v=67d4b882b302385d"></script>
+  <script src="js/ui/quick.js?v=67d4b882b302385d"></script>
+  <script src="js/ui/panels.js?v=67d4b882b302385d"></script>
+  <script src="js/ui/textui.js?v=67d4b882b302385d"></script>
+  <script src="js/ui/joystick.js?v=67d4b882b302385d"></script>
+  <script src="js/ui/viewctl.js?v=67d4b882b302385d"></script>
+  <script src="js/ai/prompt.js?v=67d4b882b302385d"></script>
+  <script src="js/ai/client.js?v=67d4b882b302385d"></script>
+  <script src="js/ai/keys.js?v=67d4b882b302385d"></script>
+  <script src="js/ai/vault.js?v=67d4b882b302385d"></script>
+  <script src="js/ai/problem.js?v=67d4b882b302385d"></script>
+  <script src="js/ui/actions.js?v=67d4b882b302385d"></script>
+  <script src="js/ui/controls.js?v=67d4b882b302385d"></script>
+  <script src="js/ui/hud.js?v=67d4b882b302385d"></script>
+  <script src="js/ui/models.js?v=67d4b882b302385d"></script>
+  <script src="js/ui/ai-panel.js?v=67d4b882b302385d"></script>
+  <script src="js/ui/archive.js?v=67d4b882b302385d"></script>
+  <script src="js/ui/problem-ui.js?v=67d4b882b302385d"></script>
+  <script src="js/ui/board.js?v=67d4b882b302385d"></script>
+  <script src="js/ui/ink-ai.js?v=67d4b882b302385d"></script>
+  <script src="js/ui/ink.js?v=67d4b882b302385d"></script>
+  <script src="js/ui/export.js?v=67d4b882b302385d"></script>
+  <script src="js/ui/export-html.js?v=67d4b882b302385d"></script>
+  <script src="js/ui/motion.js?v=67d4b882b302385d"></script>
+  <script src="js/ui/share.js?v=67d4b882b302385d"></script>
+  <script src="js/ui/undostore.js?v=67d4b882b302385d"></script>
+  <script src="js/ui/main.js?v=67d4b882b302385d"></script>
 </body>
 </html>

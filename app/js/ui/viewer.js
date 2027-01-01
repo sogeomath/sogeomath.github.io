@@ -117,34 +117,9 @@
   }
 
   // ------------------------------------------------------------ 跳到网页版
-  const packed = async (s) => {
-    const raw = new TextEncoder().encode(s), z = typeof CompressionStream !== 'undefined';
-    const u = z ? new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()) : raw;
-    let t = ''; for (let i = 0; i < u.length; i += 8192) t += String.fromCharCode(...u.subarray(i, i + 8192));
-    return (z ? 'z' : 'r') + btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  };
+  const { boxed, copy } = SG.Share;
   const current = () => ({ file: JSON.parse(JSON.stringify(app.fileData())), name: D.name, fileName: D.fileName, images: D.images, size: [app.canvas.clientWidth, app.canvas.clientHeight] });
-  // 图整个放进链接里带过去，不用下载，也不靠两个页面互相传。照片 3 张以内先缩小再一起放；多了或者还是太大，就只带图
-  const MAX = 300000, STEPS = [[1400, 0.7], [1100, 0.62], [900, 0.55], [720, 0.5], [560, 0.45]], UA = navigator.userAgent;
-  let step = 0;
-  const shrink = (u, side, q) => new Promise((ok) => { const i = new Image(); i.onload = () => { const k = Math.min(1, side / Math.max(i.naturalWidth, i.naturalHeight)), c = h('canvas'); c.width = Math.max(1, Math.round(i.naturalWidth * k)); c.height = Math.max(1, Math.round(i.naturalHeight * k)); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(i, 0, 0, c.width, c.height); const s = c.toDataURL('image/jpeg', q); ok(s.length < u.length ? s : u); }; i.onerror = () => ok(u); i.src = u; });
-  async function link(tab) {
-    const d = current(), n = D.images.length, to = (c) => D.home + '#open=' + tab + ':' + c;
-    if (n && n <= 3) for (; step < STEPS.length; step++) { d.images = await Promise.all(D.images.map((u) => shrink(u, ...STEPS[step]))); const c = await packed(JSON.stringify(d)); if (c.length <= MAX) return { url: to(c), lost: 0 }; }
-    d.images = [];
-    if (n) { d.lost = n; d.from = /^http/.test(location.protocol) ? 'web' : 'file'; }
-    return { url: to(await packed(JSON.stringify(d))), lost: n };
-  }
-  /** 在微信、QQ、别的应用里，或者被关在别的网页的小框里打开：跳转和下载常常用不了，而且不会告诉网页 */
-  const boxed = (() => { let f = false; try { f = window.self !== window.top; } catch (e) { f = true; } return f || /MicroMessenger|QQ\/|DingTalk|Lark|Feishu|WeChat|; wv\)/i.test(UA) || (/iPhone|iPad/.test(UA) && !/Safari\//.test(UA)) || /^(blob|data|about|content):/.test(location.protocol); })();
-  async function copy(url, box) {
-    let ok = false;
-    try { await navigator.clipboard.writeText(url); ok = true; } catch (e) { const t = h('textarea', { style: { position: 'fixed', left: '-99px', width: '20px' } }); t.value = url; document.body.append(t); t.select(); try { ok = document.execCommand('copy'); } catch (x) { /* 下面显示出来 */ } t.remove(); }
-    box.innerHTML = '';
-    if (ok) { box.append(h('div', { class: 'info' }, '已复制。粘到手机或电脑的浏览器地址栏里打开，图就在里面。')); return; }
-    const t = h('textarea', { readonly: true, rows: 3, style: { width: '100%', fontSize: '12px' } }); t.value = url;
-    box.append(h('div', { class: 'info warn' }, '这里不让自动复制。长按下面的链接，全选、复制，再粘到浏览器里打开：'), t); t.focus(); t.select();
-  }
+  const link = (tab) => SG.Share.link(current(), tab, D.home);
   const saveAll = () => UI.download(D.name + '.json', JSON.stringify(Object.assign(current().file, { images: D.images })), 'application/json');
   async function go(tab) {
     const { url, lost } = await link(tab), name = { ai: 'AI 辅助', board: '黑板', pen: '批注', edit: '编辑' }[tab];
@@ -173,4 +148,7 @@
   load();
   SG.Motion.start(app);
   app.render();
+  SG.Share.ready();
+  // 有公网链接就复制它（图和照片都在里面）；只是一个文件、或被套在别的网页里时，把图装进画图页的链接
+  SG.Share.welcome(() => (/^https?:/.test(location.protocol) && window.self === window.top ? { url: location.href, lost: 0 } : link('edit')));
 })(globalThis.SG = globalThis.SG || {});

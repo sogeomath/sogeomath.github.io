@@ -556,6 +556,7 @@
           if (this.displayName(o).replace(/_/g, '') === n) return o;
         }
       }
+      if (/折/.test(n)) for (const o of this.objects) if (o.type === 'fold' && !o.name && this.displayName(o).replace(/[\s_]/g, '').replace('折叠', '') === n.replace(/折叠|翻折/, '')) return o; // 翻折：“折叠 BD”“翻折BD”
       return null;
     }
 

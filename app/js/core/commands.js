@@ -603,7 +603,7 @@
         for (const x of cand) if (anc.has(x)) return false;
         return true;
       });
-      const fold = S.add({ type: 'fold', name: null, def: { kind: 'fold', a, b, angle: c.angle != null ? +c.angle : 90, dir: 1 } });
+      const fold = S.add({ type: 'fold', name: c.name && !S.nameUsed(c.name) ? String(c.name).trim() : null, def: { kind: 'fold', a, b, angle: c.angle != null ? +c.angle : 90, dir: 1 } });
       // 方向：默认向上（+z）折起
       const sample = S.ctx.pt(wrap[0]);
       const k = V.norm(V.sub(B, A));
