@@ -16,7 +16,7 @@ fonts={f:base64.b64encode(open(R+'fonts/%s.woff2'%f,'rb').read()).decode() for f
 css={c:rd('css/%s.css'%c) for c in ['fonts','style','glass','viewer']}
 def js(p):
     s=rd(p)
-    if p.endswith('vault.js'): s,n=re.subn(r"const CODE = '[^']*'","const CODE = ''",s); assert n==1
+    if p.endswith('vault.js'): s,n=re.subn(r"const CODES = \[[^\]]*\]","const CODES = []",s); assert n==1
     return safe(s)
 head='<script>\n/* 离线版：程序文件都在本页里，导出时从这里取 */\nwindow.SG_PREFIX="sgskill.";window.SG_FONTS='+json.dumps(fonts)+''';
 (function(){var old=window.fetch;window.fetch=function(u){var p=String(u).split('?')[0],m=/^fonts\\/(.+)\\.woff2$/.exec(p),e;

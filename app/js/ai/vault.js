@@ -6,8 +6,11 @@
 (function (SG) {
   'use strict';
 
-  // 激活码（用"设置 → 高级调试 → 生成激活码"生成后粘贴到这里）
-  const CODE = 'v1.EosXUtF+DV33oXKGofZBt4u4pg8RDQPI1ntObL13DHAPxXEMY4CjTqG2BlgXVUk71dCXneS0PET11Tz3186mSeH+mGbdclKmCDGri+9U9A==';
+  // 激活码（用"设置 → 高级调试 → 生成激活码"生成后加到这里）。可以放多个，输入哪个的密码就解开哪个
+  const CODES = [
+    'v1.EosXUtF+DV33oXKGofZBt4u4pg8RDQPI1ntObL13DHAPxXEMY4CjTqG2BlgXVUk71dCXneS0PET11Tz3186mSeH+mGbdclKmCDGri+9U9A==',
+    'v1.VbTXTQB8tQdTZvvpknTyaP38A+x+riz3tPWzzgM3ulucxumLVzsbDVzoYFvqhsyy/Vxo8BBp0VyJLJWR03aYsB5NPLPeQbk5L/cCBJsPQg==',
+  ];
 
   const ITER = 310000, DAYS = 7;
   const enc = new TextEncoder(), dec = new TextDecoder();
@@ -41,9 +44,11 @@
 
   /** 输入密码激活：解出 Key 写入设置，7 天后过期。code 省略时使用内置激活码 */
   async function activate(app, password, code) {
-    const c = code || CODE;
-    if (!c) throw new Error('还没有设置激活码');
-    const key = await decrypt(c, password);
+    const list = code ? [code] : CODES;
+    if (!list.length) throw new Error('还没有设置激活码');
+    let key = null, err = null;
+    for (const c of list) { try { key = await decrypt(c, password); break; } catch (e) { err = e; } }
+    if (key === null) throw err;
     const ai = app.settings.ai; // 激活码里是 DeepSeek 的 Key
     SG.Keys.list(ai);
     ai.keys = ai.keys.filter((k) => !k.act);
@@ -58,5 +63,5 @@
     app.saveSettings();
   }
 
-  SG.Vault = { encrypt, decrypt, activate, clear, hasCode: () => !!CODE, DAYS };
+  SG.Vault = { encrypt, decrypt, activate, clear, hasCode: () => CODES.length > 0, DAYS };
 })(globalThis.SG = globalThis.SG || {});
