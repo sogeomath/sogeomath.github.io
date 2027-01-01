@@ -40,23 +40,23 @@
   const tabKeys = (list, pick) => list.forEach((b, i) => { b.tabIndex = i ? -1 : 0; b.addEventListener('click', () => pick(b, true)); b.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); const n = list[(i + d + list.length) % list.length]; n.focus(); pick(n, true); } }); });
   const mark = (list, b) => { for (const t of list) { t.setAttribute('aria-selected', t === b); t.tabIndex = t === b ? 0 : -1; } };
   function rota(el, next) { let on = !calm, seen = false, due = false, tm = 0; const fire = () => { due = false; if (on) next(); }; new IntersectionObserver((e) => { seen = e[0].isIntersecting; if (seen && due) fire(); }, { threshold: .45 }).observe(el); return { later(ms) { clearTimeout(tm); if (on) tm = setTimeout(() => { if (seen && !document.hidden) fire(); else due = true; }, ms); }, stop() { on = false; clearTimeout(tm); }, start() { on = !calm; due = false; clearTimeout(tm); }, get on() { return on; } }; }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { penR.later(1500); boardR.later(1500); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { penR.later(1000); boardR.later(1000); } });
   // ------------------------------------------------------------ AI 笔：手写与画好的图，左右拖着对比
   const swipe = $('#swipe'), wipe = $('#wipe'), pens = $$('[data-pen]'); let wr = 0; const setW = (v) => { wipe.value = v; swipe.style.setProperty('--x', v + '%'); swipe.classList.toggle('w', v > 14); swipe.classList.toggle('d', v < 46); }, stopW = () => cancelAnimationFrame(wr);
   const penR = rota(swipe, () => pickPen(pens[(pens.findIndex((t) => t.getAttribute('aria-selected') === 'true') + 1) % pens.length]));
-  // 每个例子第一遍演示完之前，滑条拖不动
-  const played = new Set(), nowPen = () => pens.find((t) => t.getAttribute('aria-selected') === 'true').dataset.pen, lock = () => { const l = !calm && !played.has(nowPen()); wipe.disabled = l; swipe.classList.toggle('lock', l); }; lock();
-  function showW(wait) { stopW(); if (calm) { setW(50); return; } setW(100); const t0 = performance.now() + wait; const f = (t) => { const k = Math.max(0, Math.min(1, (t - t0) / 1900)), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; setW(100 - 100 * e); if (k < 1) wr = requestAnimationFrame(f); else { played.add(nowPen()); lock(); penR.later(2600); } }; wr = requestAnimationFrame(f); }
-  const mine = () => { if (wipe.disabled) return; stopW(); penR.later(6000); }; wipe.addEventListener('pointerdown', mine); wipe.addEventListener('input', () => { mine(); setW(+wipe.value); }); setW(100);
-  new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); showW(1100); } }, { threshold: .55 }).observe(swipe);
-  function pickPen(b, user) { if (user) penR.start(); const k = b.dataset.pen, im = [$('.before', swipe), $('.after', swipe)]; mark(pens, b); lock(); stopW(); setW(100); im[0].src = 'assets/pen/' + k + '1.webp'; im[1].src = 'assets/pen/' + k + '2.webp'; Promise.all(im.map((i) => i.decode().catch(() => 0))).then(() => { if (b.getAttribute('aria-selected') === 'true') showW(1000); }); }
+  // 第一轮三个全播完、跳回第一个之前，滑条拖不动，左边的例子也点不动
+  let lap1 = !calm; const lock = () => { wipe.disabled = lap1; swipe.classList.toggle('lock', lap1); pens.forEach((b) => b.setAttribute('aria-disabled', lap1)); }; lock();
+  function showW(wait) { stopW(); if (calm) { setW(50); return; } setW(100); const t0 = performance.now() + wait; const f = (t) => { const k = Math.max(0, Math.min(1, (t - t0) / 1150)), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; setW(100 - 100 * e); if (k < 1) wr = requestAnimationFrame(f); else penR.later(1300); }; wr = requestAnimationFrame(f); }
+  const mine = () => { if (wipe.disabled) return; stopW(); penR.later(3000); }; wipe.addEventListener('pointerdown', mine); wipe.addEventListener('input', () => { mine(); setW(+wipe.value); }); setW(100);
+  new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); showW(700); } }, { threshold: .55 }).observe(swipe);
+  function pickPen(b, user) { if (user && lap1) return; if (!user && b === pens[0]) { lap1 = false; lock(); } const k = b.dataset.pen, im = [$('.before', swipe), $('.after', swipe)]; mark(pens, b); stopW(); setW(100); im[0].src = 'assets/pen/' + k + '1.webp'; im[1].src = 'assets/pen/' + k + '2.webp'; Promise.all(im.map((i) => i.decode().catch(() => 0))).then(() => { if (b.getAttribute('aria-selected') === 'true') showW(600); }); }
   tabKeys(pens, pickPen);
   // ------------------------------------------------------------ 黑板
   const boards = $$('[data-board]'), views = $$('#board img'), boardR = rota($('#board'), () => pickBoard(boards[(boards.findIndex((t) => t.getAttribute('aria-selected') === 'true') + 1) % boards.length]));
   // 第一轮没放完时点按钮不响应；之后点了就跳过去，再接着往后放
   let round = !calm; const holdB = () => boards.forEach((b) => b.setAttribute('aria-disabled', round)); holdB();
-  function pickBoard(b, user) { if (user && round) return; if (!user && b === boards[0]) { round = false; holdB(); } mark(boards, b); const v = views[+b.dataset.board]; v.loading = 'eager'; v.decode().catch(() => 0).then(() => { if (b.getAttribute('aria-selected') === 'true') views.forEach((x) => x.classList.toggle('on', x === v)); }); boardR.later(4600); }
-  tabKeys(boards, pickBoard); boardR.later(4600);
+  function pickBoard(b, user) { if (user && round) return; if (!user && b === boards[0]) { round = false; holdB(); } mark(boards, b); const v = views[+b.dataset.board]; v.loading = 'eager'; v.decode().catch(() => 0).then(() => { if (b.getAttribute('aria-selected') === 'true') views.forEach((x) => x.classList.toggle('on', x === v)); }); boardR.later(2500); }
+  tabKeys(boards, pickBoard); boardR.later(2500);
   // ------------------------------------------------------------ 作品横条：鼠标也能拖
   // 一直循环着滚：划一下只是加速，按住不动才拽得住，松手接着滚
   const strip = $('#strip');
