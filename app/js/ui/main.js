@@ -398,6 +398,6 @@
   SG.ExportHTML.receive(app).catch((e) => console.warn(e)).then(() => {
     SG.Share.ready();
     if (location.hash === '#settings') { history.replaceState(null, '', location.pathname + location.search); SG.openSettings(app, 'ai'); } // 从介绍页、教程点“去设置”过来
-    SG.Share.welcome(() => { if (!app.S.objects.length && !app.ink.strokes.length) return { url: SG.Share.SITE, lost: 0 }; const d = SG.ExportHTML.data(app); return SG.Share.link({ file: d.file, name: d.name, fileName: d.fileName, images: d.images, size: d.size }, 'edit', d.home); }, true);
+    SG.Share.welcome(() => { if (!app.S.objects.length && !app.ink.strokes.length) return { url: SG.Share.SITE, lost: 0 }; const d = SG.ExportHTML.data(app); return SG.Share.link({ file: d.file, name: d.name, fileName: d.fileName, images: d.images, size: d.size }, 'edit', d.home); });
   });
 })(globalThis.SG = globalThis.SG || {});

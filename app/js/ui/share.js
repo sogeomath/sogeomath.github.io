@@ -39,26 +39,49 @@
   const ready = () => { const b = document.getElementById('boot'); if (!b) return; b.classList.add('off'); setTimeout(() => b.remove(), 320); };
 
   // ================================================================ 欢迎提示
-  const KEY = 'sogeo.tip';
+  const KEY = 'sogeo.tip2'; // 公告有大改动就换个名字，点过“不再提醒”的人也会再看到一次
+  const BELL = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4z" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 21.2a2.3 2.3 0 0 0 4 0M12 5V3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
   /** get(): 返回 { url, lost }，要复制的链接（有公网链接就是当前网址，否则把图装进链接；空画布是官网） */
-  function welcome(get, guide) {
-    if (navigator.webdriver && !window.SG_TIP) return; // 程序自动打开检查时不挡
+  function welcome(get) {
     if (window.SG_PREFIX === 'sgskill.') return;
+    const bell = h('button', { id: 'bell', title: '公告：使用提醒、接入 AI 的教程', 'aria-label': '公告', html: BELL + '<span>公告</span>', onclick: () => { const b = document.getElementById('bell-tip'); if (b) b.remove(); show(); } });
+    const bar = document.querySelector('#topbar .tail') || document.querySelector('#topbar .group:last-child'); if (bar && !document.getElementById('bell')) bar.prepend(bell);
     try { if (localStorage.getItem(KEY) === 'no') return; } catch (e) { /* 读不了就照常提示 */ }
     try { if (window.parent !== window && window.parent.location.origin === location.origin) return; } catch (e) { /* 在别人的网页里：照常提示 */ }
-    const show = () => {
-      if (!document.getElementById('modal').classList.contains('hidden')) { setTimeout(show, 400); return; } // 别的对话框关掉以后再出来
+    if (navigator.webdriver && !window.SG_TIP) return; // 程序自动打开检查时不挡
+    later(); function later() {
+      if (!document.getElementById('modal').classList.contains('hidden')) { setTimeout(later, 400); return; } // 别的对话框关掉以后再出来
+      show(true);
+    }
+    function show(first) {
       const out = h('div', { class: 'vw-out' }), job = Promise.resolve().then(get); let made = null; job.then((r) => { made = r; }, () => { made = { url: SITE, lost: 0 }; });
       const btn = h('button', { class: 'btn tip-copy', onclick: async () => { const r = made || (await job.catch(() => ({ url: SITE, lost: 0 }))); await copy(r.url, out); if (r.lost) out.append(h('div', { class: 'note' }, '题目照片有 ' + r.lost + ' 张，放不进链接，图不受影响。')); } }, '复制链接');
+      setTimeout(() => document.querySelector('#modal .modal-box').classList.add('tip-box'));
+      let box = null; setTimeout(() => { box = document.querySelector('#modal .modal-box').getBoundingClientRect(); }, 250);
       UI.modal('欢迎使用 Sogeo 立体几何绘图器', h('div', { class: 'tip' },
         h('p', null, '图可以转、可以拖，截面、翻折、动点都能自己动手试。'),
-        guide ? SG.guideLink() : null,
+        h('p', { class: 'tip-bell', html: BELL + '<span>关掉以后还想看，点顶上的铃铛。</span>' }),
+        h('div', { class: 'tip-say' }, h('b', null, '目前实测：豆包、千问这些 AI 应用画图可能不准确，画的时间长，结果也不稳定。'), h('b', null, '请尽快接入 API，在网页里直接画图，还能用 AI 笔等功能。'), SG.guideLink()),
         h('div', { class: 'tip-site' }, h('small', null, '官网'), h('b', null, 'sogeomath.github.io')),
-        h('p', null, h('strong', null, '请尽量用浏览器打开。'), '如果你现在是在豆包、微信这类应用里打开的，编辑、下载、全屏可能用不了。点下面的按钮复制链接，粘到手机或电脑的浏览器里打开，当前的图也会一起过去。'),
-        h('p', { class: 'note' }, '已经在浏览器里打开的，不用管这条。'), btn, out),
-      [{ label: '不再提醒', onClick: (close) => { try { localStorage.setItem(KEY, 'no'); } catch (e) { /* 存不了，下次还会提示 */ } close(1); return false; } }, { label: '确认', primary: true, value: 1 }]);
+        h('p', null, h('strong', null, '请尽量用浏览器打开。'), '如果你现在是在豆包、微信这类应用里打开的，编辑、下载、全屏可能用不了。点下面的按钮复制链接，粘到手机或电脑的浏览器里打开，当前的图也会一起过去。已经在浏览器里的不用管。'), btn, out),
+      [{ label: '不再提醒', onClick: (close) => { try { localStorage.setItem(KEY, 'no'); } catch (e) { /* 存不了，下次还会提示 */ } close(1); return false; } }, { label: '确认', primary: true, value: 1 }]).then(() => tuck(box, first));
+    }
+  }
+  /** 关掉后缩进铃铛里，让人看到它去哪了；第一次再说一句 */
+  function tuck(box, first) {
+    const bell = document.getElementById('bell'); if (!bell || !bell.offsetWidth) return;
+    const r = bell.getBoundingClientRect(), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const end = () => {
+      if (!calm) bell.animate([0, -16, 14, -10, 7, 0].map((d) => ({ transform: 'rotate(' + d + 'deg)' })), { duration: 700 });
+      if (!first) return;
+      const old = document.getElementById('bell-tip'); if (old) old.remove();
+      const t = h('div', { id: 'bell-tip', role: 'status', onclick: () => t.remove() }, h('b', null, '公告收在这里了'), h('span', null, '以后还想看，点这个铃铛。')); document.body.append(t);
+      const w = t.offsetWidth, x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w + 34)); t.style.left = x + 'px'; t.style.top = r.bottom + 12 + 'px'; t.style.setProperty('--a', r.left + r.width / 2 - x + 'px'); setTimeout(() => t.remove(), 8000);
     };
-    show();
+    if (calm || !box) { end(); return; }
+    const g = h('div', { class: 'tip-fly', style: { left: box.left + 'px', top: box.top + 'px', width: box.width + 'px', height: box.height + 'px' } }); document.body.append(g);
+    const dx = r.left + r.width / 2 - box.left - box.width / 2, dy = r.top + r.height / 2 - box.top - box.height / 2;
+    g.animate([{ transform: 'none', opacity: .95 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.05)', opacity: .5 }], { duration: 520, easing: 'cubic-bezier(.5,0,.3,1)' }).finished.then(() => { g.remove(); end(); }, () => g.remove());
   }
 
   /** 醒目的教程入口。which：deepseek / minimax / qianwen */
