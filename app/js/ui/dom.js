@@ -142,6 +142,8 @@
 
   /** 是否运行在安卓 APK（Capacitor）中 */
   const isNative = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  /** 是否在装好的程序里（安卓 APP 或电脑版） */
+  const isApp = () => isNative() || !!window.SG_DESKTOP;
   /** APK 中：把文件写入手机缓存目录，再弹出系统的"分享 / 保存到"菜单 */
   async function nativeSave(name, blob) {
     const C = window.Capacitor;
@@ -177,5 +179,5 @@
     set(k, v) { try { localStorage.setItem(key(k), JSON.stringify(v)); } catch (e) { /* 忽略 */ } },
   };
 
-  SG.UI = { stream, h, toast, modal, form, download, isNative, nameHTML, esc, LS };
+  SG.UI = { stream, h, toast, modal, form, download, isNative, isApp, nameHTML, esc, LS };
 })(globalThis.SG = globalThis.SG || {});

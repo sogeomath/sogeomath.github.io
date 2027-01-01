@@ -1,11 +1,11 @@
 /*
- * 安卓 APP 的启动动画：线框正方体转到正对体对角线的角度，棱上亮出 S（就是官网的标志），再浮出名字。
+ * 安卓 APP、电脑版的启动动画：线框正方体转到正对体对角线的角度，棱上亮出 S（就是官网的标志），再浮出名字。
  * 只在 APP 里用；网页版仍是普通的加载画面。点一下可以跳过。
  */
 (function () {
   'use strict';
   const box = document.getElementById('boot'), C = window.Capacitor;
-  if (!box || !(C && C.isNativePlatform && C.isNativePlatform())) return;
+  if (!box || !(window.SG_DESKTOP || (C && C.isNativePlatform && C.isNativePlatform()))) return;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, END = calm ? 700 : 2500;
   box.className = 'sp'; box.innerHTML = '<style>#boot.sp{display:block;position:fixed;inset:0;z-index:9999;transition:opacity .32s;background:radial-gradient(70% 46% at 50% 40%,#25488f 0,#14264f 46%,#0b1530 100%)}#boot.sp.off{opacity:0;pointer-events:none}#boot.sp canvas{position:absolute;inset:0;width:100%;height:100%}#boot.sp p{position:absolute;left:0;right:0;top:calc(40% + min(30vw,150px));margin:0;text-align:center;color:#fff;font:700 clamp(28px,9vw,44px)/1.3 Inter,system-ui,sans-serif;letter-spacing:.2em;text-indent:.2em}#boot.sp p span{display:inline-block;opacity:0;transform:translateY(16px)}#boot.sp p small{display:block;margin-top:6px;opacity:0;min-height:0;max-width:none;color:#a9c8ff;font:400 clamp(15px,4.4vw,19px)/1.6 system-ui,sans-serif;letter-spacing:.24em;text-indent:.24em}#boot.sp.go p span{opacity:1;transform:none;transition:opacity .45s ease-out,transform .6s cubic-bezier(.2,.8,.2,1)}#boot.sp.go p small{opacity:1;transition:opacity .6s .3s}</style><canvas></canvas><p>' + [...'SOGEO'].map((c, i) => '<span style="transition-delay:' + i * 55 + 'ms">' + c + '</span>').join('') + '<small>立体几何绘图器</small></p>';
   const cv = box.querySelector('canvas'), g = cv.getContext('2d'), dpr = Math.min(3, devicePixelRatio || 1);

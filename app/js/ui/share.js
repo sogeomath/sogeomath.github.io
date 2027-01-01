@@ -54,7 +54,7 @@
       show(true);
     }
     function show(first) {
-      const inApp = UI.isNative(); // 安卓 APP 里：不提“用浏览器打开”和复制链接
+      const inApp = UI.isApp(); // 安卓 APP、电脑版里：不提“用浏览器打开”和复制链接
       const out = h('div', { class: 'vw-out' }), job = Promise.resolve().then(get); let made = null; job.then((r) => { made = r; }, () => { made = { url: SITE, lost: 0 }; });
       const btn = h('button', { class: 'btn tip-copy', onclick: async () => { const r = made || (await job.catch(() => ({ url: SITE, lost: 0 }))); await copy(r.url, out); if (r.lost) out.append(h('div', { class: 'note' }, '题目照片有 ' + r.lost + ' 张，放不进链接，图不受影响。')); } }, '复制链接');
       setTimeout(() => document.querySelector('#modal .modal-box').classList.add('tip-box'));
