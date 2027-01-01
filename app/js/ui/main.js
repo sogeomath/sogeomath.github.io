@@ -19,7 +19,7 @@
     sideShown: () => !document.body.classList.contains('side-hidden'),
     panel: (tab) => { setPanel(true, true); switchTab(tab); },
   });
-  if (UI.isNative()) document.documentElement.classList.add('native');
+  if (UI.isNative()) { document.documentElement.classList.add('native'); const a = document.querySelector('#topbar a.brand'); a.href = SG.Share.SITE; a.target = '_blank'; } // APP 里没有介绍页：用手机浏览器打开官网
   const aiPanel = new SG.AIPanel(app);
   const wizard = { current: null };
   new SG.ProblemUI.ProblemPanel(app, wizard);
