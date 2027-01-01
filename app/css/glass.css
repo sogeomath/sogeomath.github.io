@@ -64,7 +64,7 @@ input[type=color] { border-radius: 8px !important; overflow: hidden; }
 
 /* ---------------- 顶栏 */
 #topbar { position: relative; z-index: 60; margin: 10px 10px 0; height: 50px; padding: 0 8px 0 12px; gap: 4px; background: var(--glass); border: 1px solid var(--rim); border-radius: 18px; box-shadow: var(--edge), var(--sh1); }
-#topbar .brand { gap: 9px; font-size: 15.5px; font-weight: 700; letter-spacing: .02em; color: var(--text); margin-right: 6px; } #topbar .brand svg { flex: none; filter: drop-shadow(0 3px 7px rgba(12, 28, 70, .32)); }
+#topbar .brand { gap: 9px; font-size: 15.5px; font-weight: 700; letter-spacing: .02em; color: var(--text); margin-right: 6px; } #topbar a.brand { text-decoration: none; cursor: pointer; } #topbar .brand svg { flex: none; filter: drop-shadow(0 3px 7px rgba(12, 28, 70, .32)); }
 #topbar .brand .nm { display: flex; flex-direction: column; line-height: 1.15; } #topbar .brand .nm b { font-size: 15px; font-weight: 750; letter-spacing: .13em; } #topbar .brand .nm span { display: block !important; font-size: 11px; font-weight: 500; letter-spacing: .045em; color: var(--muted); margin-top: 2px; }
 .beta { font-size: 11px; background: rgba(214, 98, 20, .13); color: #a04408; border-radius: 999px; padding: 2px 8px; }
 #topbar .group { border-left: none; position: relative; padding: 0 5px; } #topbar .group + .group::before { content: ""; position: absolute; left: -2px; top: 7px; bottom: 7px; width: 1px; background: var(--line); }

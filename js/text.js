@@ -7,7 +7,8 @@
       poly: (n, s) => '截面是' + ['', '', '', '三角形', '四边形', '五边形', '六边形'][n] + '，面积 <b>' + s + '</b>', none: '平面没有碰到正方体', copied: '已复制，去工作模式里粘贴', copyFail: '没能自动复制，请手动选中上面的文字',
       cap: [['这是底面', '棱柱', '棱台', '棱锥'], (n) => '现在有 ' + n + ' 条棱被挡住', ['四个球两两相切，截面过两个球心', '取出来，正对着你'], (f) => (f < 2 ? '正方形纸片，边长 2' : '二面角 ' + (180 - f) + '°，AC = ' + (2 * Math.SQRT2 * Math.cos((f * Math.PI) / 360)).toFixed(2)), ['先有一个正方体', '内切球：r = a/2', '棱切球：r = √2a/2', '外接球：R = √3a/2'], (v) => 'ME = ' + v.toFixed(3)],
       demo: { fold: '拖动滑动条，△ABD 沿着 BD 慢慢立起来。折成直二面角时，AC 正好是 2。', sphere: '以底面 AC 的中点为球心作球面，红色是它与每个面的交线，总长正好是 (5+√2)π。', frustum: '拖动滑动条改变母线的倾角，四个球始终贴着圆台，看下底半径什么时候最小。', 'moving-point': '拖动 M，看 ME 怎么变；点“跳到最小值”，它会走到正中间。' },
-      prompt: `请下载并安装这个技能：https://sogeomath.github.io/skill/sogeo-solid-geometry.zip
+      prompt: `先看你现在的模式：如果是普通对话模式，装不了技能、运行不了程序，就只回复我要去工作模式，并教我怎么切换过去，别的都不要说。能执行就按下面做。
+请下载并安装这个技能：https://sogeomath.github.io/skill/sogeo-solid-geometry.zip
 解压后先读完 SKILL.md，照着它做。
 我要是已经发了题目、图片或文件，装好就直接开始，不用再问；什么都没发，再问我想画新题，还是改图。
 画好后，你能发布公网链接的话，我授权你直接发布，把网址发给我，不用再问。`,
@@ -37,7 +38,8 @@
       poly: (n, s) => ['', '', '', 'Triangle', 'Quadrilateral', 'Pentagon', 'Hexagon'][n] + ', area <b>' + s + '</b>', none: 'The plane misses the cube', copied: 'Copied. Paste it in work mode', copyFail: 'Could not copy. Please select the text above',
       cap: [['The base', 'Prism', 'Frustum', 'Pyramid'], (n) => n + (n === 1 ? ' edge' : ' edges') + ' hidden right now', ['Four touching spheres, cut through two centres', 'Lifted out, facing you'], (f) => (f < 2 ? 'A paper square, side 2' : 'Dihedral angle ' + (180 - f) + '°, AC = ' + (2 * Math.SQRT2 * Math.cos((f * Math.PI) / 360)).toFixed(2)), ['Start with a cube', 'Insphere: r = a/2', 'Midsphere: r = √2a/2', 'Circumsphere: R = √3a/2'], (v) => 'ME = ' + v.toFixed(3)],
       demo: { fold: 'Drag the slider and triangle ABD rises along BD. At a right dihedral angle, AC is exactly 2.', sphere: 'A sphere centred at the midpoint of AC. The red arcs are where it meets each face, and together they measure exactly (5+√2)π.', frustum: 'Drag the slider to tilt the side. The four spheres stay tangent while you look for the smallest base radius.', 'moving-point': 'Drag M and watch ME change. The second button sends it to the minimum, right in the middle.' },
-      prompt: `Please download and install this skill: https://sogeomath.github.io/skill/sogeo-solid-geometry.zip
+      prompt: `First check your mode. If this is ordinary chat, where you can’t install skills or run programs, reply only that I need to switch to work mode and show me how to get there. Say nothing else. If you can run things, carry on.
+Please download and install this skill: https://sogeomath.github.io/skill/sogeo-solid-geometry.zip
 Unzip it, read SKILL.md (in Chinese) all the way through, and follow it. Reply to me in English.
 If I have already sent a problem, a picture or a file, start straight away without asking. If not, ask whether I want a new figure or changes to an existing one.
 When the figure is done, if you are able to publish it as a public link, I authorise you to do so and send me the URL without asking again.`,

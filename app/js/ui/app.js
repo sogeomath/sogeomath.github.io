@@ -171,9 +171,11 @@
       }
     }
 
+    saveNow() { if (!this._asT) return; clearTimeout(this._asT); this._asT = 0; UI.LS.set('sg.autosave', this.fileData()); }
     autosave() {
       clearTimeout(this._asT);
-      this._asT = setTimeout(() => UI.LS.set('sg.autosave', this.fileData()), 400);
+      this._asT = setTimeout(() => this.saveNow(), 400);
+      if (!this._asOn) { this._asOn = true; window.addEventListener('pagehide', () => this.saveNow()); document.addEventListener('visibilitychange', () => { if (document.hidden) this.saveNow(); }); } // 刚画完就离开，也存得上
     }
 
     // ------------------------------------------------------------ 选择
