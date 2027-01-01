@@ -173,7 +173,7 @@ async function check(a) {
 
   say('\n【3】右上角的按钮');
   for (const [k, w] of [['board', '黑板'], ['pen', '批注'], ['ai', 'AI 辅助'], ['edit', '编辑']]) R.ok(await p.locator('#topbar [data-act="go:' + k + '"]').isVisible(), '有“' + w + '”按钮');
-  await p.click('#topbar [data-act="go:edit"]'); await p.waitForSelector('#modal:not(.hidden)'); R.ok(await p.isVisible('#modal .vw-copy') && await p.isVisible('#modal .vw-save'), '有“复制链接”和“下载”');
+  await p.click('#topbar [data-act="go:edit"]'); await p.waitForSelector('#modal:not(.hidden)'); R.ok(await p.locator('#modal .vw-copy').count() && await p.locator('#modal .vw-save').count(), '备着“复制链接”和“保存图的文件”');
   R.ok(await p.waitForFunction(() => /#open=edit:\w/.test((document.querySelector('#modal .foot a.primary') || {}).href || ''), null, { timeout: 15000 }).then(() => true, () => false), '图已经装进跳转的链接'); // 只看链接做好了没有，不打开网站
   R.ok(!errs.length, '全程没有报错', [...new Set(errs)].slice(0, 4).join('；'));
   await b.close();

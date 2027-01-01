@@ -85,7 +85,7 @@
     }
     history.replaceState(null, '', location.pathname + location.search);
     if (m[2]) {
-      try { await take({ tab: m[1], data: JSON.parse(await unpack(m[2])) }); } catch (e) { console.warn(e); UI.toast('带过来的图读不出来，请在那个文件里改用“下载 .json”', 'err', 6000); }
+      try { await take({ tab: m[1], data: JSON.parse(await unpack(m[2])) }); } catch (e) { console.warn(e); UI.toast('带过来的图读不出来，请在那个文件里改用“保存图的文件”，再到这里点“打开”', 'err', 6000); }
       return;
     }
     if (!window.opener) { SG.Share.ready(); UI.toast('没有收到图，请回到那个文件再点一次', 'err', 6000); return; }
@@ -111,7 +111,7 @@
     else if (tab === 'board') app.board.set(true);
     else if (tab === 'pen') { app.ink.setOn(true); app.ink.set('tool', 'pen'); } else if (app.problem) app.emit('openProblemTab');
     UI.toast('已打开 ' + (d.name || '图形') + '，可以继续编辑了', 'ok');
-    if (d.lost) UI.modal('题目照片没有带过来', h('div', { style: { lineHeight: 1.9 } }, (d.lost > 3 ? '题目照片有 ' + d.lost + ' 张，数量太多' : '题目照片太大') + '，没有传过来。图、滑动条和题目文字都在，可以照常编辑。', h('div', { class: 'note' }, d.from === 'file' ? '需要照片的话：点顶栏的“打开”，直接选你刚才那个 HTML 文件。也可以在那个文件里点“下载（含照片）”，再打开下载的文件。' : '需要照片的话：回到刚才那个网页，点“下载（含照片）”，再点这里顶栏的“打开”，选下载好的文件。')), [{ label: '知道了', primary: true, value: 1 }]);
+    if (d.lost) UI.modal('题目照片没有带过来', h('div', { style: { lineHeight: 1.9 } }, (d.lost > 3 ? '题目照片有 ' + d.lost + ' 张，数量太多' : '题目照片太大') + '，没有传过来。图、滑动条和题目文字都在，可以照常编辑。', h('div', { class: 'note' }, d.from === 'file' ? '需要照片的话：点顶栏的“打开”，直接选你刚才那个 HTML 文件。' : '需要照片的话：回到刚才那个网页，点“保存图的文件（含照片）”，再点这里顶栏的“打开”，选存好的文件。')), [{ label: '知道了', primary: true, value: 1 }]);
   }
 
   SG.ExportHTML = { build, save, receive, data, parse, openText };

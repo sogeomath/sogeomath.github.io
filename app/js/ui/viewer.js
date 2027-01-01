@@ -16,9 +16,9 @@
       h('div', { class: 'group vw-views' }, h('span', { class: 'lbl' }, '视图'), B('view:32:18', '斜视', '默认斜视图'), B('view:0:0', '正', '正视图'), B('view:90:0', '侧', '侧视图'), B('view:0:89.9', '俯', '俯视图'), B('oblique', '斜二测', '斜二测画法'), B('fit', '适应', '适应窗口')),
       h('div', { class: 'group' }, B('labels', 'Aa 标签', '显示 / 隐藏点的标签'), B('reset', '↩ 复原', '回到刚打开时的样子')),
       h('div', { class: 'spacer' }),
-      h('div', { class: 'group' }, B('panel', '☰ 面板', '显示 / 收起右侧面板'), B('go:board', '⛶ 黑板', '到网页版用黑板模式讲课'), B('go:pen', '✎ 批注', '到网页版在图上写字、批注'), B('go:ai', '✦ AI 辅助', '到网页版用 AI 接着画', 'accent'), B('go:edit', '▭ 编辑', '到网页版编辑这张图', 'accent vw-edit'))),
+      h('div', { class: 'group' }, B('panel', '☰ 面板', '显示 / 收起右侧面板'), B('go:board', '⛶ 黑板', '到官网画图器用黑板模式讲课'), B('go:pen', '✎ 批注', '到官网画图器在图上写字、批注'), B('go:ai', '✦ AI 辅助', '到官网画图器用 AI 接着画', 'accent'), B('go:edit', '▭ 编辑', '到官网画图器编辑这张图', 'accent vw-edit'))),
     h('div', { id: 'main' },
-      h('section', { id: 'stage' }, h('canvas', { id: 'cv' }), h('div', { id: 'hud', class: 'hidden' }), h('div', { id: 'viewctl' }), h('button', { id: 'vw-pen', 'data-act': 'go:pen', title: '画笔：到网页版在图上写字、批注', html: '<svg viewBox="0 0 24 24"><path d="M4.5 19.5l1.1-4.6L16.2 4.3a2 2 0 0 1 2.8 0l.7.7a2 2 0 0 1 0 2.8L9.1 18.4z" fill="currentColor" fill-opacity=".14"/><path d="M4.5 19.5l1.1-4.6L16.2 4.3a2 2 0 0 1 2.8 0l.7.7a2 2 0 0 1 0 2.8L9.1 18.4zM14.2 6.3l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' }), h('div', { id: 'zoomctl' }, B('zoomIn', '＋', '放大'), B('zoomOut', '－', '缩小'))),
+      h('section', { id: 'stage' }, h('canvas', { id: 'cv' }), h('div', { id: 'hud', class: 'hidden' }), h('div', { id: 'viewctl' }), h('button', { id: 'vw-pen', 'data-act': 'go:pen', title: '画笔：到官网画图器在图上写字、批注', html: '<svg viewBox="0 0 24 24"><path d="M4.5 19.5l1.1-4.6L16.2 4.3a2 2 0 0 1 2.8 0l.7.7a2 2 0 0 1 0 2.8L9.1 18.4z" fill="currentColor" fill-opacity=".14"/><path d="M4.5 19.5l1.1-4.6L16.2 4.3a2 2 0 0 1 2.8 0l.7.7a2 2 0 0 1 0 2.8L9.1 18.4zM14.2 6.3l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' }), h('div', { id: 'zoomctl' }, B('zoomIn', '＋', '放大'), B('zoomOut', '－', '缩小'))),
       h('aside', { id: 'side' }, h('div', { class: 'tabs' }), h('div', { class: 'tabpanes' }, pane('problem'), pane('controls'), pane('data')))),
     h('div', { id: 'modal', class: 'hidden' }, h('div', { class: 'modal-box' })), h('div', { id: 'toast' }));
 
@@ -116,20 +116,29 @@
     app.emit('viewmode'); app.render();
   }
 
-  // ------------------------------------------------------------ 跳到网页版
+  // ------------------------------------------------------------ 跳到官网画图器
   const { boxed, copy } = SG.Share;
   const current = () => ({ file: JSON.parse(JSON.stringify(app.fileData())), name: D.name, fileName: D.fileName, images: D.images, size: [app.canvas.clientWidth, app.canvas.clientHeight] });
   const link = (tab) => SG.Share.link(current(), tab, D.home);
   const saveAll = () => UI.download(D.name + '.json', JSON.stringify(Object.assign(current().file, { images: D.images })), 'application/json');
+  /** 先只问要不要去；点了确定，才给出没反应时的办法 */
   async function go(tab) {
-    const { url, lost } = await link(tab), name = { ai: 'AI 辅助', board: '黑板', pen: '批注', edit: '编辑' }[tab];
-    const msg = { ai: '即将跳转到网页版 Sogeo，用 AI 辅助编辑这张图。', board: '即将跳转到网页版 Sogeo，用黑板模式打开这张图。', pen: '即将跳转到网页版 Sogeo，用画笔批注这张图。', edit: '即将跳转到网页版 Sogeo 进行编辑。' }[tab];
-    const out = h('div', { class: 'vw-out' }), pics = D.images.length, tip = h('div', { class: 'note' }, boxed ? '现在好像是在应用里打开的，可能跳不过去。没反应的话，点“复制链接”，粘到浏览器里打开。' : '图会直接带过去，不用重新导入。需要联网。');
-    const body = h('div', { class: 'vw-go', style: { lineHeight: 1.9 } }, msg, tip, lost ? h('div', { class: 'info warn' }, '题目照片' + (lost > 3 ? '有 ' + lost + ' 张，数量太多' : '太大') + '，不会一起带过去，图可以照常编辑。需要照片的话，点“下载（含照片）”，再到网页版里点“打开”。') : null,
-      h('div', { class: 'btnrow' }, h('button', { class: 'vw-copy', onclick: () => copy(url, out) }, '复制链接'), h('button', { class: 'vw-save', onclick: () => { saveAll(); out.innerHTML = ''; out.append(h('div', { class: 'note' }, boxed ? '这里可能不让下载。没有开始的话，用右上角菜单里的“在浏览器中打开”，再点下载。' : '没有开始下载？点“复制链接”，用浏览器打开再试。')); } }, pics ? '下载（含照片）' : '下载')), out);
-    const done = UI.modal(name, body, [{ label: '取消', value: null }]), foot = body.closest('.modal-box').querySelector('.foot');
-    // 用真正的链接，不用程序弹窗口，不容易被拦；过一会儿还停在这里，就说明没跳成
-    foot.append(h('a', { class: 'btn primary', href: url, target: '_blank', rel: 'noopener', onclick: () => { let left = false; const gone = () => { left = true; }; window.addEventListener('blur', gone, { once: true }); document.addEventListener('visibilitychange', gone, { once: true }); setTimeout(() => { if (!body.isConnected) return; if (left || document.hidden) foot.querySelector('button').click(); else { out.innerHTML = ''; out.append(h('div', { class: 'info warn' }, '没有跳过去？点“复制链接”，粘到浏览器里打开。')); } }, 1600); } }, '确定'));
+    const { url, lost } = await link(tab), say = { ai: '前往官网画图器内，用 AI 继续编辑', board: '前往官网画图器内，用黑板打开', pen: '前往官网画图器内，在图上批注', edit: '前往官网画图器内继续编辑' }[tab];
+    const out = h('div', { class: 'vw-out' }), pics = D.images.length;
+    const ask = h('div', { class: 'vw-ask' }, h('b', { class: 'vw-big' }, say), h('p', null, '点“确定”会打开网页，这张图会一起带过去。不用下载 APP。'),
+      lost ? h('div', { class: 'info warn' }, '题目照片' + (lost > 3 ? '有 ' + lost + ' 张，数量太多' : '太大') + '，不会一起带过去，图可以照常编辑。') : null);
+    const help = h('div', { class: 'vw-help hidden' }, h('b', { class: 'vw-big' }, '正在打开官网画图器…'), h('p', null, h('strong', null, '已经打开了，就不用管这里，'), '关掉这个提示就行。'),
+      h('p', null, '没有反应的话，' + (boxed ? '可能是这个应用不让打开网页，' : '') + '点“复制链接”，粘到手机或电脑的浏览器里打开，图就在里面。'),
+      lost ? h('p', null, '需要题目照片的话，点“保存图的文件”，再到官网画图器里点“打开”。') : null,
+      h('div', { class: 'btnrow' }, h('button', { class: 'vw-copy', onclick: () => copy(url, out) }, '复制链接'), h('button', { class: 'vw-save', onclick: () => { saveAll(); out.innerHTML = ''; out.append(h('div', { class: 'note' }, '存好以后，在官网画图器里点“打开”，选这个文件。' + (boxed ? '这里可能不让下载，没有开始的话，还是用“复制链接”。' : '没有开始下载的话，用“复制链接”。'))); } }, pics ? '保存图的文件（含照片）' : '保存图的文件')), out);
+    const body = h('div', { class: 'vw-go' }, ask, help), done = UI.modal({ ai: 'AI 辅助', board: '黑板', pen: '批注', edit: '编辑' }[tab], body, [{ label: '取消', value: null }]), foot = body.closest('.modal-box').querySelector('.foot'), close = foot.querySelector('button');
+    // 用真正的链接，不用程序弹窗口，不容易被拦
+    const a = h('a', { class: 'btn primary', href: url, target: '_blank', rel: 'noopener', onclick: () => {
+      const gone = () => { if (document.hidden) { off(); if (body.isConnected && !lost) close.click(); } }, off = () => document.removeEventListener('visibilitychange', gone); // 真的离开这一页了，就是打开了，自动关掉（照片没带上时留着，要用“保存图的文件”）
+      document.addEventListener('visibilitychange', gone); setTimeout(off, 5000);
+      setTimeout(() => { ask.classList.add('hidden'); help.classList.remove('hidden'); close.textContent = '关闭'; a.textContent = '再试一次'; }, 350);
+    } }, '确定');
+    foot.append(a);
     await done;
   }
 
