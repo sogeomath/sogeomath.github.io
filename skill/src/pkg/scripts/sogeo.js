@@ -39,7 +39,8 @@ function readPack(f) {
   const s = load(f).toString('utf8');
   if (/^\s*\{/.test(s)) { try { return JSON.parse(s); } catch (e) { die(f + ' 不是正确的 JSON：' + e.message); } }
   const i = s.indexOf('window.SG_DATA='), j = i < 0 ? -1 : s.indexOf(';</script>', i);
-  if (j < 0) die(f + ' 不是 Sogeo 导出的网页');
+  if (/srcdoc=|<iframe/i.test(s.replace(/<script\b[\s\S]*?<\/script>/gi, ''))) die('这是你自己做的外壳网页，里面套了 Sogeo 的图，不能交给用户。把 make / edit 生成的 HTML 原样交出去，有几张图就交几个。');
+  if (j < 0) die(f + ' 不是 Sogeo 导出的网页（只能交 make / edit 生成的那个 HTML，不要自己做网页）');
   return JSON.parse(s.slice(i + 15, j));
 }
 function readSpec(f) {
@@ -146,7 +147,7 @@ async function check(a) {
   if (web) {
     const t = await b.newPage(); await t.goto(url, { timeout: 45000 }).catch((e) => die('网址打不开：' + e.message.split('\n')[0])); await t.waitForTimeout(2500);
     pack = await t.evaluate(() => window.SG_DATA || null).catch(() => null); const inner = !pack && (await Promise.all(t.frames().map((x) => x.evaluate(() => !!window.SG_DATA).catch(() => false)))).some(Boolean); await t.close();
-    if (!pack) { await b.close(); die(inner ? '平台把网页套在了小框里，脚本查不了。请用你的浏览器打开这个网址，亲手试：能不能转图、拖滑动条。' : '这个网址打开后不是 Sogeo 的图，确认发布的是生成的那个 HTML。'); }
+    if (!pack) { await b.close(); die(inner ? '这个网页把 Sogeo 的图套在了小框里。如果是你自己做的外壳，不能交给用户：把 make / edit 生成的 HTML 原样发布。如果是发布平台自动套的，脚本查不了，请用你的浏览器打开这个网址，亲手试：能不能转图、拖滑动条。' : '这个网址打开后不是 Sogeo 的图，确认发布的是生成的那个 HTML。'); }
   }
   const open = async (o, label) => { const c = await b.newContext(Object.assign({ reducedMotion: 'reduce' }, o)), p = await c.newPage(), errs = []; p.setDefaultTimeout(8000); p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/ERR_|Failed to load/.test(m.text())) errs.push(m.text()); }); await p.goto(url); await p.waitForFunction(() => window.SG && SG.app && SG.app.dl, null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(500); R.ok(await p.evaluate(() => !!(window.SG && SG.app && SG.app.dl)), label + '能打开'); await p.evaluate(inPage); return { c, p, errs }; };
   const q = (p, fn, x) => p.evaluate(fn, x);
