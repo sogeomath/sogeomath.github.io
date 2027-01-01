@@ -36,7 +36,7 @@ description: 把立体几何（或平面几何）题目、图片、手写草图�
 ## 画新图
 
 1. **认题。** 按 [references/recognize.md](references/recognize.md) 把题目整理成 `info`。图片你直接看；你看不了图片时，用手头的文字识别工具，还不行就请用户把题目打成文字。手写的要求、草图见 [references/handwriting.md](references/handwriting.md)。整理好就继续做，不用给用户确认；只有关键数据真的看不清、猜错就全错时才问，而且只问那一处。
-2. **自己先解一遍。** 算出各点坐标、题目答案、最值和取到的位置。后面要拿它和程序的结果对。
+2. **自己先解一遍。** 算出各点坐标、题目答案、最值和取到的位置。后面要拿它和程序的结果对。**不要联网搜这道题的原题、答案或解析**：多半找不到，找到的也常常对不上，只会白费时间。题目看不清、缺条件就问用户。
 3. **写 `spec.json`。** 格式见下面；指令全在 [references/commands.md](references/commands.md)，题目面板（滑动条、演示按钮、最值）见 [references/problem-panel.md](references/problem-panel.md)。这两份**必须先读**，不要凭印象写指令名。
 4. **生成。** `node scripts/sogeo.js make spec.json -o 图.html --image 题目.png`（有题目图片才加 `--image`，图片会显示在网页的“题目”里；最好不超过 3 张，超过 3 张时用户点右上角跳转，照片带不过去）。
 5. **检查、看图、改到对。** 见“检查”。

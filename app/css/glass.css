@@ -284,3 +284,6 @@ body.board.pen-vis:not(.pen-on) #status { bottom: var(--st); }
 
 /* 欢迎提示、复制链接 */
 .tip { line-height: 1.85; } .tip p { margin: 0 0 12px; } .tip-site { margin: 4px 0 16px; padding: 16px 18px; border-radius: 16px; background: linear-gradient(120deg, rgba(47, 107, 235, .13), rgba(246, 176, 76, .16)); } .tip-site small { display: block; color: var(--muted); } .tip-site b { font-size: clamp(22px, 6vw, 31px); line-height: 1.35; letter-spacing: -.01em; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; } .tip .tip-copy { display: block; width: 100%; min-height: 46px; font-size: 16px; font-weight: 600; color: var(--accent); border-color: rgba(47, 107, 235, .45); } .vw-out { margin-top: 10px; line-height: 1.7; }
+
+/* 教程入口：要一眼看得到 */
+.guide-link { display: block; margin: 4px 0 14px; padding: 12px 44px 12px 16px; border-radius: 14px; position: relative; text-decoration: none; color: #6b3300; background: linear-gradient(110deg, #ffe7b8, #ffd08a); border: 1.5px solid #f0a73c; line-height: 1.5; } .guide-link b { display: block; font-size: 16px; } .guide-link span { font-size: 13px; } .guide-link::after { content: '→'; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 20px; font-weight: 700; } .guide-link:hover { background: linear-gradient(110deg, #ffdd9c, #ffc46c); } .key-add + .guide-link { margin-top: 12px; }

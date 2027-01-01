@@ -41,7 +41,7 @@
   // ================================================================ 欢迎提示
   const KEY = 'sogeo.tip';
   /** get(): 返回 { url, lost }，要复制的链接（有公网链接就是当前网址，否则把图装进链接；空画布是官网） */
-  function welcome(get) {
+  function welcome(get, guide) {
     if (navigator.webdriver && !window.SG_TIP) return; // 程序自动打开检查时不挡
     if (window.SG_PREFIX === 'sgskill.') return;
     try { if (localStorage.getItem(KEY) === 'no') return; } catch (e) { /* 读不了就照常提示 */ }
@@ -52,6 +52,7 @@
       const btn = h('button', { class: 'btn tip-copy', onclick: async () => { const r = made || (await job.catch(() => ({ url: SITE, lost: 0 }))); await copy(r.url, out); if (r.lost) out.append(h('div', { class: 'note' }, '题目照片有 ' + r.lost + ' 张，放不进链接，图不受影响。')); } }, '复制链接');
       UI.modal('欢迎使用 Sogeo 立体几何绘图器', h('div', { class: 'tip' },
         h('p', null, '图可以转、可以拖，截面、翻折、动点都能自己动手试。'),
+        guide ? SG.guideLink() : null,
         h('div', { class: 'tip-site' }, h('small', null, '官网'), h('b', null, 'sogeomath.github.io')),
         h('p', null, h('strong', null, '请尽量用浏览器打开。'), '如果你现在是在豆包、微信这类应用里打开的，编辑、下载、全屏可能用不了。点下面的按钮复制链接，粘到手机或电脑的浏览器里打开，当前的图也会一起过去。'),
         h('p', { class: 'note' }, '已经在浏览器里打开的，不用管这条。'), btn, out),
@@ -59,6 +60,9 @@
     };
     show();
   }
+
+  /** 醒目的教程入口。which：deepseek / minimax / qianwen */
+  SG.guideLink = (which) => h('a', { class: 'guide-link', href: SITE + 'guide/' + (which ? '#' + which : ''), target: '_blank', rel: 'noopener' }, h('b', null, '不会接 AI？点这里看教程'), h('span', null, '一步一步教你接 DeepSeek、MiniMax、千问'));
 
   SG.Share = { SITE, APP, link, copy, boxed, ready, welcome };
 })(globalThis.SG = globalThis.SG || {});

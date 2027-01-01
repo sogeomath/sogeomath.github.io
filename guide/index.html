@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>怎么给 Sogeo 接上 AI：DeepSeek、MiniMax、千问图文教程</title>
+<meta name="description" content="一步一步教你拿到 DeepSeek、MiniMax、千问AI平台的 API Key，填进 Sogeo 立体几何绘图器，用 AI 画图。">
+<link rel="canonical" href="https://sogeomath.github.io/guide/">
+<style>
+  :root { --fg: #14213d; --muted: #52627c; --accent: #1f5fe0; --line: #d5dfef; --hot: #d9480f; }
+  * { box-sizing: border-box; } html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+  body { margin: 0; color: var(--fg); font: 17px/1.8 "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: linear-gradient(160deg, #dbe7fb, #f6f9ff 30%, #f2f7fb); }
+  main { max-width: 820px; margin: 0 auto; padding: 34px 18px 80px; }
+  a { color: var(--accent); } .logo { color: var(--accent); font-weight: 700; letter-spacing: 3px; font-size: 14px; text-decoration: none; }
+  h1 { font-size: clamp(28px, 6vw, 42px); line-height: 1.3; margin: 6px 0 10px; text-wrap: balance; } .sub { color: var(--muted); margin: 0 0 20px; }
+  nav { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 10px 0; background: #e9f0fc; margin: 0 -18px; padding-inline: 18px; }
+  nav a { min-height: 50px; padding: 5px 6px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; color: var(--fg); text-decoration: none; text-align: center; font-weight: 700; line-height: 1.35; display: grid; place-content: center; } nav small { font-weight: 400; color: var(--muted); font-size: 12.5px; }
+  nav a[aria-current] { background: var(--accent); border-color: var(--accent); color: #fff; } nav a[aria-current] small { color: #dce8ff; }
+  .p h2 { font-size: 28px; margin: 30px 0 4px; } .p > p { margin: 0 0 6px; color: var(--muted); } .js .p:not(.on) { display: none; }
+  ol.s { list-style: none; margin: 18px 0 0; padding: 0; counter-reset: s; }
+  ol.s > li { counter-increment: s; position: relative; background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 20px 22px 22px; margin-bottom: 16px; }
+  ol.s h3 { margin: 0 0 8px; font-size: 20px; line-height: 1.5; display: flex; gap: 12px; } ol.s h3::before { content: counter(s); flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: #fff; text-align: center; font-size: 17px; line-height: 32px; }
+  ol.s p { margin: 0 0 10px; } ol.s ul, ol.s ol { margin: 0 0 10px; padding-left: 1.5em; }
+  .go { display: inline-block; padding: 9px 22px; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; margin: 2px 8px 10px 0; } .go::after { content: " ↗"; }
+  .url { overflow-wrap: anywhere; color: var(--muted); font-size: 14px; }
+  figure { margin: 12px 0 4px; } figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; } figcaption { color: var(--muted); font-size: 14px; margin-top: 6px; }
+  .warn { background: #fff1df; border-left: 4px solid #f0a03c; border-radius: 4px 12px 12px 4px; padding: 10px 14px; } .k { font-weight: 700; color: var(--hot); }
+  .m { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #f8fafd; font-size: 14px; line-height: 1.5; display: grid; grid-template-columns: 128px 1fr; } .m > div { padding: 14px 12px; } .m .l { background: #eef2f9; display: grid; gap: 6px; align-content: start; } .m .l span { padding: 5px 10px; border-radius: 8px; color: var(--muted); } .m .l .c { background: #fff; color: var(--fg); font-weight: 700; }
+  .m b { display: block; font-size: 16px; margin-bottom: 8px; } .m i { font-style: normal; display: inline-block; background: #17233c; color: #fff; border-radius: 8px; padding: 6px 14px; } .m .f { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; margin: 8px 0; color: var(--muted); overflow-wrap: anywhere; } .m .f.h { margin: 16px 12px 16px 0; } .m .h { outline: 3px solid #f0562b; outline-offset: 3px; position: relative; } .m .h::after { content: attr(data-n); position: absolute; right: -16px; top: -16px; width: 24px; height: 24px; border-radius: 50%; background: #f0562b; color: #fff; text-align: center; font: 700 14px/24px system-ui; }
+  .faq { margin-top: 40px; } .faq h2 { font-size: 26px; margin: 0 0 12px; } details { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 18px; margin-bottom: 10px; } summary { cursor: pointer; font-weight: 700; } details p { margin: 8px 0 2px; }
+  @media (max-width: 560px) { ol.s > li { padding: 16px 15px 18px; } .m { grid-template-columns: 92px 1fr; } .m .l { padding: 12px 6px; } .m .l span { padding: 5px 6px; } }
+  :focus-visible { outline: 3px solid #f0a03c; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="logo" href="../">SOGEO</a>
+  <h1>怎么接上 AI</h1>
+  <p class="sub">要做的就三件事：去 AI 公司的网站拿一串叫 <b>API Key</b> 的密钥，充一点钱，再把它粘贴到 Sogeo。下面三家<b>选一家就行</b>，不知道选哪家，就选 DeepSeek。</p>
+  <nav aria-label="选一家"><a href="#deepseek">DeepSeek<small>推荐，便宜</small></a><a href="#minimax">MiniMax<small>能看图</small></a><a href="#qianwen">千问AI平台<small>一个 Key 用两家模型</small></a></nav>
+
+  <section class="p" id="deepseek">
+    <h2>DeepSeek</h2><p>Flash 又快又便宜，能看题目图片；Pro 更强，也更贵，看不了图片。添加一个 Key，两个都能用。</p>
+    <ol class="s">
+      <li><h3>打开 DeepSeek 开放平台，注册登录</h3>
+        <a class="go" href="https://platform.deepseek.com/" target="_blank" rel="noopener">打开 DeepSeek 开放平台</a><p class="url">platform.deepseek.com</p>
+        <p>用手机号收验证码登录，没注册过的照提示注册。</p>
+        <p class="warn">平时聊天用的 DeepSeek 网页和手机应用里没有 Key，一定要到“开放平台”。</p></li>
+      <li><h3>充一点钱</h3>
+        <a class="go" href="https://platform.deepseek.com/top_up" target="_blank" rel="noopener">打开充值页</a>
+        <p>选金额，用支付宝或微信付款。页面要求实名认证的话，先照提示做完。用多少扣多少，第一次充最少的就够试。</p>
+        <p class="warn">跟 DeepSeek 聊天不要钱，但 API 是收费的。余额是 0 的时候，Key 填对了也用不了。</p></li>
+      <li><h3>创建 API Key，马上复制</h3>
+        <a class="go" href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">打开 API keys 页面</a>
+        <ol><li>点“创建 API key”。</li><li>名字随便起，比如 Sogeo，点创建。</li><li>出来一串 sk- 开头的字符，点“复制”。</li></ol>
+        <figure><div class="m" role="img" aria-label="在 API keys 页面点创建，再复制"><div class="l"><span>用量信息</span><span class=c>API keys</span><span>充值</span><span>账单</span></div><div><b>API keys</b><i class="h" data-n="1">创建 API key</i><div class="f h" data-n="2">名称：Sogeo</div><div class="f">sk-••••••••••••••••••••</div><i class="h" data-n="3">复制</i></div></div><figcaption>示意图，不是真截图。按钮的位置和叫法，以你打开的页面为准。</figcaption></figure>
+        <p class="warn">这串 Key <b>只显示一次</b>，关掉就看不到了。先粘到备忘录里存着。没存上也不要紧，再创建一个就行。</p></li>
+      <li><h3>回到 Sogeo，把 Key 填进去</h3>
+      <a class="go" href="../app/#settings" target="_blank" rel="noopener">打开 Sogeo 的设置</a>
+      <p>也可以在画图页右上角点“设置”。然后照着图上的数字做：</p>
+      <figure><img src="img/a_set.webp" alt="画图页右上角的“设置”按钮" width="1120" height="380" loading="lazy"></figure>
+      <ul><li><b>2</b>　“接口”选 <span class="k">DeepSeek</span>，接口地址会自动填好，不用改。</li><li><b>3</b>　把刚才复制的 Key 粘贴到“API Key”里。</li><li><b>4</b>　点“测试连接”，出现“✓ 连接成功”就对了。</li><li><b>5</b>　点“添加”，再点最下面的“保存”。</li></ul>
+      <figure><img src="img/a_ds.webp" alt="Sogeo 设置里填 Key 的位置" width="1088" height="570" loading="lazy"><figcaption>Sogeo 的设置界面。图里的 Key 是假的，填你自己的。</figcaption></figure>
+      <p>做完了。点上面的“AI 辅助”，发一道题试试。</p></li>
+    </ol>
+  </section>
+
+  <section class="p" id="minimax">
+    <h2>MiniMax</h2><p>用的模型是 M4，能看题目图片，每次都会先思考再画。</p>
+    <ol class="s">
+      <li><h3>打开 MiniMax 开放平台，登录</h3>
+        <a class="go" href="https://platform.minimax.cn/login" target="_blank" rel="noopener">打开 MiniMax 开放平台</a><p class="url">platform.minimax.cn</p>
+        <ol><li>填手机号，点“获取验证码”。</li><li>填收到的验证码，勾上“我已阅读并同意”。</li><li>点“立即登录”。没注册过的手机号会自动注册，用微信扫码也行。</li></ol>
+        <figure><img src="img/w_mm.webp" alt="MiniMax 登录页" width="585" height="680" style="max-width:420px" loading="lazy"><figcaption>MiniMax 登录页，2027 年 1 月截图。</figcaption></figure></li>
+      <li><h3>充一点钱</h3>
+        <a class="go" href="https://platform.minimax.cn/user-center/payment/balance" target="_blank" rel="noopener">打开账户余额</a>
+        <p>点“立即充值”，用支付宝或微信付款。用多少扣多少，第一次充最少的就够试。</p></li>
+      <li><h3>创建 API Key，马上复制</h3>
+        <a class="go" href="https://platform.minimax.cn/user-center/basic-information/interface-key" target="_blank" rel="noopener">打开接口密钥页面</a>
+        <ol><li>点“创建新的 API Key”。</li><li>名字随便起，比如 Sogeo，点确定。</li><li>点“复制”。</li></ol>
+        <figure><div class="m" role="img" aria-label="在接口密钥页面点创建，再复制"><div class="l"><span>账户管理</span><span class=c>接口密钥</span><span>余额</span></div><div><b>接口密钥</b><i class="h" data-n="1">创建新的 API Key</i><div class="f h" data-n="2">名称：Sogeo</div><div class="f">sk-••••••••••••••••••••</div><i class="h" data-n="3">复制</i></div></div><figcaption>示意图，不是真截图。按钮的位置和叫法，以你打开的页面为准。</figcaption></figure>
+        <p class="warn">Key 可能只显示一次，先粘到备忘录里存着。</p>
+        <p>已经买了 M Plan 套餐的，用套餐页面里的“订阅 Key”，它和按量付费的 Key 不通用，也用不了“M4 极速”。</p></li>
+      <li><h3>回到 Sogeo，把 Key 填进去</h3>
+      <a class="go" href="../app/#settings" target="_blank" rel="noopener">打开 Sogeo 的设置</a>
+      <p>也可以在画图页右上角点“设置”。然后照着图上的数字做：</p>
+      <figure><img src="img/a_set.webp" alt="画图页右上角的“设置”按钮" width="1120" height="380" loading="lazy"></figure>
+      <ul><li><b>2</b>　“接口”选 <span class="k">MiniMax（官网）</span>，接口地址会自动填好，不用改。“站点”选“国内站（minimax.cn）”；在 minimax.io 注册的才选国际站，两边的 Key 不通用。</li><li><b>3</b>　把刚才复制的 Key 粘贴到“API Key”里。</li><li><b>4</b>　点“测试连接”，出现“✓ 连接成功”就对了。</li><li><b>5</b>　点“添加”，再点最下面的“保存”。</li></ul>
+      <figure><img src="img/a_mm.webp" alt="Sogeo 设置里填 Key 的位置" width="1088" height="678" loading="lazy"><figcaption>Sogeo 的设置界面。图里的 Key 是假的，填你自己的。</figcaption></figure>
+      <p>做完了。点上面的“AI 辅助”，发一道题试试。</p></li>
+    </ol>
+  </section>
+
+  <section class="p" id="qianwen">
+    <h2>千问AI平台</h2><p>这是阿里的平台。在 Sogeo 里，它的 Key 用来调用平台上的 DeepSeek 和 MiniMax，一个 Key 两家都能用。</p>
+    <ol class="s">
+      <li><h3>打开千问AI平台，登录</h3>
+        <a class="go" href="https://platform.qianwenai.com/home/api-keys" target="_blank" rel="noopener">打开千问AI平台</a><p class="url">platform.qianwenai.com</p>
+        <p>点右上角“登录”。登录后照提示完成实名认证，服务会自动开通。</p>
+        <p class="warn">看一眼右上角的地域，必须是<span class="k">华北 2（北京）</span>。别的地域创建的 Key，在 Sogeo 里用不了。</p>
+        <figure><img src="img/w_qw1.webp" alt="千问AI平台：右上角登录，左侧 API Keys" width="1770" height="800" loading="lazy"><figcaption>千问AI平台，2027 年 1 月截图。1 是登录，2 是下一步要去的 API Keys。</figcaption></figure></li>
+      <li><h3>创建 API Key，马上复制</h3>
+        <ol><li>点左边的“API Keys”，在<b>按量付费</b>那一块点“创建 API Key”。</li><li>描述随便写，比如 Sogeo，点“生成 API Key”。</li><li>点“复制”。</li></ol>
+        <figure><div class="m" role="img" aria-label="在按量付费区域点创建，再复制"><div class="l"><span>首页</span><span class=c>API Keys</span><span>用量分析</span><span>账单</span></div><div><b>API Keys</b><div class="f">按量付费　｜　Token Plan</div><i class="h" data-n="1">创建 API Key</i><div class="f h" data-n="2">描述：Sogeo</div><div class="f">sk-••••••••••••••••••••</div><i class="h" data-n="3">复制</i></div></div><figcaption>示意图，不是真截图。按钮的位置和叫法，以你打开的页面为准。</figcaption></figure>
+        <p class="warn">这串 Key <b>只显示一次</b>，先粘到备忘录里存着。不要用 Token Plan 的 Key（sk-sp- 开头），在 Sogeo 里用不了。</p></li>
+      <li><h3>看看要不要充值、开通模型</h3>
+        <ul><li><b>充值</b>：到左边的“账单”里点“充值”。新用户有些模型有免费额度，在平台的“权益”页面能看到，用完才扣钱。</li><li><b>用 DeepSeek</b>：一般不用另外开通，直接做下一步。</li><li><b>用 MiniMax</b>：要先开通。打开模型市场，搜 MiniMax，在它的卡片上点“立即开通”，再确认授权。</li></ul>
+        <a class="go" href="https://www.qianwenai.com/models?search=MiniMax-M4" target="_blank" rel="noopener">打开模型市场</a>
+        <figure><img src="img/w_qw2.webp" alt="模型市场里的 MiniMax 卡片" width="600" height="550" style="max-width:420px" loading="lazy"><figcaption>模型市场，2027 年 1 月截图。登录以后才看得到“立即开通”。</figcaption></figure></li>
+      <li><h3>回到 Sogeo，把 Key 填进去</h3>
+      <a class="go" href="../app/#settings" target="_blank" rel="noopener">打开 Sogeo 的设置</a>
+      <p>也可以在画图页右上角点“设置”。然后照着图上的数字做：</p>
+      <figure><img src="img/a_set.webp" alt="画图页右上角的“设置”按钮" width="1120" height="380" loading="lazy"></figure>
+      <ul><li><b>2</b>　“接口”选 <span class="k">DeepSeek（千问AI平台）</span>，接口地址会自动填好，不用改。想用 MiniMax，就选“MiniMax（千问AI平台）”。</li><li><b>3</b>　把刚才复制的 Key 粘贴到“API Key”里。</li><li><b>4</b>　点“测试连接”，出现“✓ 连接成功”就对了。</li><li><b>5</b>　点“添加”，再点最下面的“保存”。</li></ul>
+      <figure><img src="img/a_qw.webp" alt="Sogeo 设置里填 Key 的位置" width="1088" height="646" loading="lazy"><figcaption>Sogeo 的设置界面。图里的 Key 是假的，填你自己的。</figcaption></figure>
+      <p>做完了。点上面的“AI 辅助”，发一道题试试。</p></li>
+    </ol>
+  </section>
+
+  <section class="faq">
+    <h2>测试连接没成功？</h2>
+    <details><summary>提示 401，或者说 Key 不对</summary><p>多半是没复制全，或者前后多了空格，重新复制一遍。再看“接口”选的是不是发 Key 的那一家。MiniMax 还要看站点选对没有。</p></details>
+    <details><summary>提示 402，或者说余额不足</summary><p>去那家平台充值，过一会儿再试。充了钱还是不行，看看是不是充到了另一个账号上。</p></details>
+    <details><summary>提示 403 或 404（千问AI平台）</summary><p>看 Key 是不是在北京地域创建的，再到模型市场看看要用的模型开通没有。</p></details>
+    <details><summary>提示 429、500 或 503</summary><p>那边太忙了，等一会儿再试。</p></details>
+    <details><summary>换了手机或电脑，要重新填吗？</summary><p>要。Key 只存在你填的那个浏览器里，不经过我们。清掉浏览器数据以后也要重新填。</p></details>
+    <details><summary>Key 能发给别人吗？</summary><p>不能。别人拿到 Key，花的是你的钱。不小心发出去了，就到平台上把它删掉，再创建一个。</p></details>
+    <details><summary>不想弄 Key，还有别的办法吗？</summary><p>有。把作图技能交给豆包、WorkBuddy 这类 Agent 的工作模式，用它自己的模型来画，<a href="../skill/">看这里</a>。</p></details>
+    <p class="url">步骤按三家平台 2027 年 1 月的官方文档整理。页面以后可能会改，官方说明在这里：<a href="https://api-docs.deepseek.com/zh-cn/">DeepSeek</a>、<a href="https://platform.minimaxi.com/docs/guides/quickstart-preparation">MiniMax</a>、<a href="https://platform.qianwenai.com/docs/api-reference/preparation/api-key">千问AI平台</a>。</p>
+  </section>
+</main>
+<script>
+  (function () {
+    var P = [].slice.call(document.querySelectorAll('.p')), N = [].slice.call(document.querySelectorAll('nav a'));
+    document.documentElement.className = 'js';
+    function show() { var id = location.hash.slice(1); if (!P.some(function (p) { return p.id === id; })) id = P[0].id; P.forEach(function (p) { p.classList.toggle('on', p.id === id); }); N.forEach(function (a) { if (a.hash === '#' + id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); }
+    addEventListener('hashchange', show); show();
+  })();
+</script>
+</body>
+</html>

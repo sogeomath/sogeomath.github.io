@@ -242,7 +242,7 @@
     sys(content) { return this.add('sys', content); }
     welcome() {
       if (!SG.Keys.has(this.cfg)) {
-        this.sys(h('div', null, '使用 AI 助手前，请先在 ', h('a', { href: '#', onclick: (e) => { e.preventDefault(); openSettings(this.app, 'ai'); } }, '设置'), ' 中填写 API Key（默认使用 DeepSeek 接口）。API Key 只保存在你自己的浏览器里。'));
+        this.sys(h('div', null, '使用 AI 助手前，请先在 ', h('a', { href: '#', onclick: (e) => { e.preventDefault(); openSettings(this.app, 'ai'); } }, '设置'), ' 中填写 API Key（默认使用 DeepSeek 接口）。API Key 只保存在你自己的浏览器里。', SG.guideLink()));
       } else {
         this.sys('作图模式：描述你需要的辅助作图或控件，AI 会生成指令并自动画出来（Ctrl+Z 可撤销）。\n对话模式：和 AI 讨论题目，AI 能看到当前图形，但不会作图。');
       }
@@ -532,7 +532,7 @@
   const NOTES = {
     deepseek: 'Flash 快且便宜，能看图；Pro 更强、更贵，看不了图。',
     minimax: 'M4 能看图，始终思考、不能关闭，思考强度分五档。M4 极速版更快，价格是普通版的 2 倍，只对按量付费的 Key 开放。国内站和国际站的 Key 不通用，要和站点一致。',
-    deepseekqw: '要用千问AI平台北京地域的 Key，并先在它的模型市场里开通这两个模型。和 DeepSeek 官网是同一版模型，价格也相同，只有 Pro 的缓存命中价比官网贵。已经添加过千问的 MiniMax 时，Key 可以留空，会用同一个。',
+    deepseekqw: '要用千问AI平台北京地域的 Key，测试时提示没开通，就到它的模型市场里开通这两个模型。和 DeepSeek 官网是同一版模型，价格也相同，只有 Pro 的缓存命中价比官网贵。已经添加过千问的 MiniMax 时，Key 可以留空，会用同一个。',
     minimaxqw: '要用千问AI平台北京地域的 Key，并先在它的模型市场里开通 MiniMax-M4。M4 能看图，始终思考、不能关闭；没有极速版。',
     openai: '要用的模型名写在上面，用逗号隔开。',
     custom: '任何 OpenAI 兼容的接口都可以，要用的模型名写在上面，用逗号隔开。',
@@ -565,8 +565,9 @@
       const key = h('input', { type: 'password', class: 'k-key', placeholder: edit.id ? '不改就留空' : 'sk-...', autocomplete: 'off' });
       const name = h('input', { type: 'text', value: edit.name || '', placeholder: '选填，如"学校的"' });
       const models = h('input', { type: 'text', value: (edit.models || []).join(', '), placeholder: '如 gpt-5, gpt-4.1' }), modelRow = f('模型名', models);
-      const note = h('div', { class: 'note' }), res = h('span', { class: 'note' });
+      const note = h('div', { class: 'note' }), res = h('span', { class: 'note' }), help = h('div', null);
       const sync = () => {
+        help.replaceChildren(SG.guideLink(/qw$/.test(prov.value) ? 'qianwen' : prov.value === 'minimax' ? 'minimax' : 'deepseek'));
         const p = SG.PROVIDERS[prov.value], c = SG.ModelUI.caps(prov.value);
         site.innerHTML = '';
         for (const [v, l] of p.sites || []) site.appendChild(h('option', { value: v }, l));
@@ -589,7 +590,7 @@
         } catch (e) { res.textContent = '✗ ' + e.message; }
       } }, '测试连接');
       sync();
-      form.el = h('div', { class: 'key-form' }, f('接口', prov), siteRow, f('接口地址', base),
+      form.el = h('div', { class: 'key-form' }, help, f('接口', prov), siteRow, f('接口地址', base),
         f('API Key', key, h('button', { class: 'btn eye off', title: '显示 / 隐藏', onclick: (e) => { key.type = key.type === 'password' ? 'text' : 'password'; e.currentTarget.classList.toggle('off', key.type === 'password'); } }, '👁')), modelRow, f('备注名', name), note,
         h('div', { class: 'btnrow' }, h('button', { class: 'btn primary', onclick: () => { if (save() === null) UI.toast('请填写 API Key', 'err'); } }, edit.id ? '保存修改' : '添加'), test,
           K.has(ai) ? h('button', { class: 'btn', onclick: () => { edit = null; form = null; render(); } }, '取消') : null, res));
@@ -610,7 +611,7 @@
           k.act ? null : h('button', { class: 'btn', onclick: () => open(k) }, '修改'), del));
       }
       if (form && !edit.id) el.appendChild(form.el);
-      else if (!form) el.appendChild(h('button', { class: 'btn key-add', onclick: () => open() }, '＋ 添加密钥'));
+      else if (!form) el.append(h('button', { class: 'btn key-add', onclick: () => open() }, '＋ 添加密钥'), SG.guideLink());
     };
     if (K.has(ai)) render(); else open();
     return { el, render: () => { if (form && !edit.id && !form.read().apiKey) { edit = null; form = null; } render(); }, save, focus: () => form && form.key.focus() };
