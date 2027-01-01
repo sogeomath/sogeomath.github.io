@@ -1,0 +1,106 @@
+---
+name: sogeo-solid-geometry
+description: 把立体几何（或平面几何）题目、图片、手写草图变成可以转动、拖动的交互式 HTML 图，也能修改已有的图、讲解题目。用户发来几何题的文字或截图，要求画图、作辅助线、作截面、标角度、做动点演示、求最值演示，要修改之前的图（.html 或 .json），或围绕图和题目提问时使用。Turn solid-geometry problems (text or photos) into an interactive, draggable HTML figure; edit an existing figure; explain the problem.
+---
+
+# Sogeo 立体几何作图
+
+你在这里承担的是 Sogeo 立体几何绘图器（https://sogeomath.github.io/ ）里那个 AI 的工作：认题、画图、改图、讲题。最后交给用户的是**一个 HTML 文件**：双击就能打开，没网也能用，能转图、拖动点和滑动条、按按钮演示；右上角的“黑板 / 批注 / AI 辅助 / 编辑”会带着图跳到网站继续用。
+
+你只负责写“作图指令”（JSON），画图、算坐标、虚实线、核实最值、导出网页都由本技能自带的程序完成。**不要自己手写 HTML、SVG、three.js 去画图。**
+
+## 第一步：自己判断用户要什么
+
+直接从用户的话里判断，**不要问用户“要画图还是聊天”，也不用让用户确认**。
+
+| 用户的意思 | 例子 | 做什么 |
+|---|---|---|
+| **画新图** | 发来一道题或题目图片（没说别的也算）；“画一个正四棱锥” | 走“画新图” |
+| **改图** | “把 AM 连上”“C 的标签挡住了”“高改成 3”“这里画错了”“再加个滑动条”；发来 .json / .html 并提要求；“上次那张图……” | 走“改图” |
+| **对话** | “为什么 AE⊥平面 PCD？”“最小值怎么求？”“我这步对吗？”“这个图能看出什么？” | 走“对话”，不动图 |
+| **又问又改** | “这个角怎么找？帮我标出来” | 先改图，再在回复里讲 |
+
+拿不准时这样定：
+- 手里有图，用户的话里是要图上**出现、消失、变成**什么 → 改图；是要**知道**什么 → 对话。
+- 手里有图，用户又发来一道**不同的题** → 画新图，旧图留着不动。是同一道题的下一问 → 改图（在原图上加）。
+- 只有文件没有话 → 先 `describe`，说明图里有什么，再等用户说要怎么改。
+
+## 画新图
+
+1. **认题。** 按 [references/recognize.md](references/recognize.md) 把题目整理成 `info`。图片你直接看；你看不了图片时，用手头的文字识别工具，还不行就请用户把题目打成文字。手写的要求、草图见 [references/handwriting.md](references/handwriting.md)。整理好就继续做，不用给用户确认；只有关键数据真的看不清、猜错就全错时才问，而且只问那一处。
+2. **自己先解一遍。** 算出各点坐标、题目答案、最值和取到的位置。后面要拿它和程序的结果对。
+3. **写 `spec.json`。** 格式见下面；指令全在 [references/commands.md](references/commands.md)，题目面板（滑动条、演示按钮、最值）见 [references/problem-panel.md](references/problem-panel.md)。这两份**必须先读**，不要凭印象写指令名。
+4. **生成。** `node scripts/sogeo.js make spec.json -o 图.html --image 题目.png`（有题目图片才加 `--image`，图片会显示在网页的“题目”里）。
+5. **检查、看图、改到对。** 见“检查”。
+6. **交给用户。** 见“交付”。
+
+## 改图
+
+改图**不是重画**：旧图里没提到的东西一律不动。详细做法见 [references/edit.md](references/edit.md)，要点：
+
+1. 找到那张图的文件（用户发来的 .json / .html，或你之前生成的）。
+2. `node scripts/sogeo.js describe 旧图.html`：输出图里所有的点、线、面、控件，并截一张图。**先看清楚再动手。**
+3. 写一个只含**这次改动**的 spec（加线就一条 `segment`，改高就一条 `setParam`）。
+4. `node scripts/sogeo.js edit 旧图.html spec.json -o 新图.html`，再检查、看图。
+
+## 对话
+
+按 [references/chat.md](references/chat.md) 直接用中文回答，不生成文件。手里有图就先 `describe`，用图里的真实数值回答，不要凭记忆。讲的时候如果在图上加一条线能明显更清楚，可以顺手改好图一起给。
+
+## spec.json 的格式
+
+```json
+{
+  "name": "文件名，简短",
+  "info": { "title": "", "text": "题目原文", "solid": "", "given": "", "points": "", "varies": "", "asks": "", "notes": "", "figure": { "has": false, "points": {} } },
+  "commands": [ { "op": "solid", "shape": "cube", "a": 2 } ],
+  "checks": [],
+  "panel": { "title": "", "params": [], "buttons": [], "extrema": [], "answers": [] },
+  "controls": [],
+  "hud": ["P1"],
+  "view": "figure",
+  "message": "一两句话说明图上画了什么"
+}
+```
+
+- `commands`：作图指令，按顺序执行。数值写小数（至少 8 位有效数字），不要写 √2；用了参数（op `param`）时才可以写算式字符串。
+- `info` + `panel`：**根据题目画图时用**。`varies` 没有变化的量就写空字符串 `""`，不要写“无变化的量”之类的话，否则会被当成有东西在变。
+- `controls`：不是题目、只是随手画图时，用它来加滑动条、按钮、开关，见 [references/controls.md](references/controls.md)。没有 `info` 时不要写 `panel`。
+- `checks`：用了参数时必须写，列出拖动时一直要成立的关系，程序逐一核对。
+- `hud`：可选。把哪些滑动条（params 的 id）或按钮（文字）直接放到画布左上角。有动点的题建议放主要的那个滑动条。
+- `view`：可选。`{"az":32,"el":18}`；有示意图并且 `info.figure.points` 标了至少 4 个点时，写 `"figure"` 就和原图同一个角度。
+- 完整的例子：[examples/min-distance.spec.json](examples/min-distance.spec.json)。
+
+## 检查（每次生成、改图后都要做）
+
+1. **看 `make` / `edit` 的输出。**
+   - `✗ 没有画成`：按提示改 `spec.json` 里出错的那条，重新运行。报错会说第几条、为什么，找不到立体时还会列出现有的立体。
+   - `⚠ 有问题要处理`：逐条处理。最值对不上时按 [references/check.md](references/check.md) 找原因，**先怀疑自己算错**，再怀疑图；不要为了让它通过而去改答案。
+   - `度量` 里的数值和你算的对一遍。
+2. **运行 `node scripts/sogeo.js check 图.html`。** 它会真的打开网页，用鼠标拖滑动条、拖动点、按每个按钮、转图，再用手机尺寸打开一遍，然后点右上角“编辑”把图带到网站上，在网站上再验一遍控件。有 `✗` 就改好重来。
+3. **亲眼看截图**（生成的 `.png` 和 `.检查-*.png`）。程序查不出来的靠你看：
+   - 图和题目说的一样吗？形状、位置关系、字母有没有标反？
+   - 该有的线都有吗？解题要用的辅助线、垂足、切点画了吗？虚实线对吗？
+   - 标签挡住了吗？默认角度看得清吗？几个面叠成一条线就换 `view`。
+4. 还不满意就改 spec 重来，同一个问题改了 3 次还不行，就换一种作法；实在解决不了，照实告诉用户哪里没做到。
+
+`--force` 可以跳过“必须做成能动的”“不能用圆和线拼圆锥”这类要求，只有确定是误判时才用。指令出错、图形失效跳不过去。
+
+## 交付
+
+- 把 **HTML 文件**发给用户，同名的 `.json` 也一起给（以后改图、在网站上点“打开”都用得到），并留好 `spec.json`。
+- 回复要短：图上画了什么、辅助线各有什么用、怎么操作（拖哪个滑动条、按哪个按钮）、题目的答案。不要贴 JSON，不要讲脚本怎么运行。
+- 没做到、没验证的要说清楚，例如“这台机器打不开网站，跳转没有验证”。
+- 改图时存成新文件（如 `图-改1.html`），不要覆盖用户的原文件。
+
+## 环境
+
+脚本需要 Node 和 Playwright（带 Chromium）。检查是否能用：`node scripts/sogeo.js make examples/min-distance.spec.json -o 试一下.html`。
+
+- 没有 Node、但有 Python 版 Playwright：把 `node scripts/sogeo.js` 换成 `python scripts/sogeo.py`，参数一样。
+- 都没有：`npm i playwright && npx playwright install chromium`，或 `pip install playwright && playwright install chromium`。已有 Chrome 时可以用环境变量 `CHROME_PATH` 指定它。
+- 生成不需要联网；`check` 的最后一步要能打开 https://sogeomath.github.io/ ，打不开会自动跳过并提示。
+
+**没有脚本环境时**（只有能点网页的浏览器工具）：
+- 用浏览器工具打开 `assets/engine.html`（打不开本地文件时，在技能目录运行 `python -m http.server`，再打开 `http://localhost:8000/assets/engine.html`），在页面里执行 `await Sogeo.make(spec)`。返回值里 `ok` 为 false 时看 `error`，`problems` 是要处理的问题，`html` 就是成品，存成文件即可。改图用 `await Sogeo.make(spec, { base: 旧图的 JSON })`，看图用 `Sogeo.describe(旧图的 JSON)`。然后自己打开成品，照“检查”里说的逐个拖、逐个按。
+- 连本地文件也打不开：打开 https://sogeomath.github.io/ ，点右侧“AI 助手”→“指令”，把 `{"commands":[…],"controls":[…]}` 贴进去执行；再点“导出 → 可交互网页”。这条路没有题目面板，滑动条和按钮写在 `controls` 里。

@@ -1,0 +1,40 @@
+{
+  "name": "动点最值",
+  "info": {
+    "title": "正方体动点最值",
+    "text": "在棱长为 2 的正方体 ABCD-A1B1C1D1 中，E 为 CC1 的中点，M 为线段 BD 上的动点，求 ME 的最小值。",
+    "solid": "正方体 ABCD-A1B1C1D1，棱长 2",
+    "given": "E 为 CC1 的中点",
+    "points": "E：CC1 的中点\n[动点] M：线段 BD 上的动点（含端点）",
+    "varies": "M 在 BD 上的位置，从 B 到 D",
+    "asks": "求 ME 的最小值",
+    "notes": "",
+    "figure": { "has": false, "points": {} }
+  },
+  "commands": [
+    { "op": "solid", "shape": "cube", "a": 2 },
+    { "op": "midpoint", "name": "E", "a": "C", "b": "C1" },
+    { "op": "segment", "a": "B", "b": "D" },
+    { "op": "pointOnLine", "name": "M", "a": "B", "b": "D", "t": 0.2, "locked": false },
+    { "op": "segment", "a": "M", "b": "E" },
+    { "op": "segment", "a": "M", "b": "C" },
+    { "op": "style", "targets": ["ME", "MC"], "color": "#1f6fd1" },
+    { "op": "measure", "type": "length", "items": ["M", "E"] },
+    { "op": "labels", "show": true }
+  ],
+  "panel": {
+    "title": "ME 的最小值",
+    "params": [{ "id": "P1", "target": "M", "key": "t", "min": 0, "max": 1, "label": "M 的位置 BM:BD" }],
+    "buttons": [
+      { "label": "演示 M 的运动", "desc": "M 在 BD 上来回运动", "actions": [{ "do": "play", "param": "P1", "from": 0, "to": 1, "seconds": 4, "loop": true }] },
+      { "label": "跳到最小值", "desc": "M 为 BD 中点时", "actions": [{ "do": "extremum", "index": 0 }] },
+      { "label": "从上往下看", "desc": "看清 MC⊥BD", "actions": [{ "do": "view", "az": 0, "el": 89 }] }
+    ],
+    "extrema": [
+      { "label": "ME 的最小值", "type": "min", "params": ["P1"], "target": { "op": "sum", "terms": [{ "coef": 1, "measure": { "type": "length", "items": ["M", "E"] } }] }, "ai": { "value": "√3", "valueNum": 1.7320508076, "at": [0.5], "atDesc": "M 为 BD 中点时" } }
+    ],
+    "answers": [{ "q": "最小值", "text": "EC⊥底面，ME² = MC² + 1；MC 最小为 √2（MC⊥BD），所以 ME 最小为 √3。" }]
+  },
+  "hud": ["P1"],
+  "message": "蓝色的 MC 是 ME 在底面上的射影，MC⊥BD 时 ME 最小。"
+}
