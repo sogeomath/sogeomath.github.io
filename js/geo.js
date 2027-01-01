@@ -102,10 +102,24 @@
       const S = solid([[1.3, 0, 0], [0, 1.3, 0], [-1.3, 0, 0], [0, -1.3, 0], [0, 0, 1.55], [0, 0, -1.55]], [[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4], [0, 1, 5], [1, 2, 5], [2, 3, 5], [3, 0, 5]], ['A', 'B', 'C', 'D', 'P', 'Q']), C = camera(20 + p * 330, 15 + 9 * Math.sin(p * 6.28), W / 2, H / 2, k0);
       edges(g, S, C, { w: 2.3, only: 'back', c: BLUE }); glass(g, S, C, 0.7); edges(g, S, C, { w: 2.5, only: 'front' }); names(g, S, C, 21); say(S.edges.filter((e) => !e.f.some((i) => front(S, C, i))).length);
     },
-    function lift(g, W, H, p, k0, say) { // 截面取出来，正对着你
-      const S = cube(1), n = norm([1, 0.3, 1.15]), K = section(S, n, 0.12), e = seg(p, 0.34, 0.78), wide = W > H * 1.05, C = camera(28, 17, W / 2 - (wide ? W * 0.23 * e : 0), H / 2 + (wide ? 0 : H * 0.19 * e), k0 * mix(1, wide ? 0.66 : 0.62, e)), a = seg(p, 0.04, 0.24), T = [W / 2 + (wide ? W * 0.25 : 0), H / 2 - (wide ? 0 : H * 0.25)];
-      edges(g, S, C, { w: 2.2, only: 'back' }); g.save(); g.globalAlpha *= a; cut(g, S, C, K, 2.1, mix(1, 0.45, e)); g.restore(); glass(g, S, C, 0.5); edges(g, S, C, { w: 2.2, only: 'front' }); names(g, S, C, 20);
-      if (e > 0.001) { const s = k0 * (wide ? 0.6 : 0.58), rot = 0.3, q = K.pts.map((v) => { const w = sub(v, K.o), x = dot(w, K.x), y = dot(w, K.y), f = [T[0] + s * (x * Math.cos(rot) - y * Math.sin(rot)), T[1] - s * (x * Math.sin(rot) + y * Math.cos(rot))], o = C.p(v); return [mix(o[0], f[0], e), mix(o[1], f[1], e)]; }); g.save(); g.shadowColor = 'rgba(160,90,20,.28)'; g.shadowBlur = 34 * e; g.shadowOffsetY = 16 * e; plate(g, q, 1); g.restore(); stroke(g, q, { close: true, c: RUST, w: 2.4 }); q.forEach((v) => dot2(g, v, 3.4, RUST)); }
+    function lift(g, W, H, p, k0, say) { // 正方体里两两相切的四个球：截面 BDD₁B₁ 过两个球心，取出来正对着你
+      const S = cube(1), rr = 2 - Math.SQRT2, c = 1 - rr, O = [[c, -c, -c], [-c, c, -c], [-c, -c, c], [c, c, c]], e = seg(p, 0.36, 0.74), a = seg(p, 0.08, 0.26), wide = W > H * 1.05, C = camera(-17 + 10 * (1 - e), 15, W / 2 - (wide ? W * 0.25 * e : 0), H / 2 + (wide ? 0 : H * 0.2 * e), k0 * mix(1.06, wide ? 0.6 : 0.62, e)), T = [W / 2 + (wide ? W * 0.235 : 0), H / 2 - (wide ? 0 : H * 0.26)], s = k0 * (wide ? 0.66 : 0.7);
+      const pts = [[1, 1, -1], [1, 1, 1], [-1, -1, 1], [-1, -1, -1]], X = Math.SQRT1_2, n = [X, -X, 0], at = (x, y) => [x * X, x * X, y], flat = (x, y) => [T[0] + s * x, T[1] - s * y], near = O.slice().sort((u, v) => dot(u, C.d) - dot(v, C.d));
+      const loop = (x, y, f) => Array.from({ length: 72 }, (_, i) => f(x + rr * Math.cos((i / 36) * Math.PI), y + rr * Math.sin((i / 36) * Math.PI)));
+      const behind = near.filter((o) => dot(o, n) < -0.01), on = near.filter((o) => Math.abs(dot(o, n)) < 0.01), fore = near.filter((o) => dot(o, n) > 0.01);
+      edges(g, S, C, { w: 2.2, only: 'back' }); behind.forEach((o) => ball(g, C, o, rr, 0.9, true)); on.forEach((o) => ball(g, C, o, rr, 0.9, true));
+      const disc = (f, al, w) => { for (const x of [-rr, rr]) { const l = loop(x, c, f); path(g, l, true); g.fillStyle = 'rgba(36,87,230,' + 0.17 * al + ')'; g.fill(); stroke(g, l, { close: true, c: BLUE, w }); } };
+      if (a > 0) { g.save(); g.globalAlpha *= a * mix(1, 0.72, e); const q = pts.map(C.p); g.save(); g.globalAlpha *= 0.72; plate(g, q, 1); g.restore(); stroke(g, [q[0], q[3]], { c: RUST, w: 2, dash: true }); stroke(g, [q[1], q[2]], { c: RUST, w: 2.2 }); disc((x, y) => C.p(at(x, y)), 1, 2); g.restore(); }
+      fore.forEach((o) => ball(g, C, o, rr, 0.8, true)); glass(g, S, C, 0.28); edges(g, S, C, { w: 2.2, only: 'front' }); names(g, S, C, mix(20, 17, e));
+      if (e > 0.001) {
+        const f = (x, y) => { const u = C.p(at(x, y)), v = flat(x, y); return [mix(u[0], v[0], e), mix(u[1], v[1], e)]; }, q = [[Math.SQRT2, -1], [Math.SQRT2, 1], [-Math.SQRT2, 1], [-Math.SQRT2, -1]].map((v) => f(...v));
+        g.save(); g.shadowColor = 'rgba(160,90,20,.28)'; g.shadowBlur = 34 * e; g.shadowOffsetY = 16 * e; plate(g, q, 1); g.restore(); stroke(g, q, { close: true, c: RUST, w: 2.4 }); disc(f, 1.3, 2.3);
+        const b = seg(p, 0.74, 0.86); if (b > 0) { // 看清楚：切点、半径、点名
+          g.save(); g.globalAlpha *= b; const z = clamp(s * 0.17, 14, 19), o3 = flat(-rr, c), o4 = flat(rr, c); stroke(g, [o3, o4], { c: BLUE, w: 1.7 }); stroke(g, [o4, flat(rr, 1)], { c: RUST, w: 2 }); label(g, 'r', o4[0] + z * 0.6, (o4[1] + flat(0, 1)[1]) / 2, { z, c: RUST });
+          [o3, o4].forEach((v) => dot2(g, v, 3.2, BLUE)); [flat(0, c), flat(-rr, 1), flat(rr, 1)].forEach((v) => { dot2(g, v, 4.6, '#fff'); dot2(g, v, 3.2, RUST); }); label(g, 'O1', o3[0] - 2, o3[1] + z, { z, c: BLUE }); label(g, 'O2', o4[0] - 2, o4[1] + z, { z, c: BLUE });
+          [['D1', -1, 1], ['B1', 1, 1], ['D', -1, -1], ['B', 1, -1]].forEach(([t, x, y]) => { const v = flat(x * Math.SQRT2, y); dot2(g, v, 3.2, RUST); label(g, t, v[0], v[1] - y * z * 1.05, { z }); }); g.restore();
+        }
+      }
       say(e > 0.5 ? 1 : 0);
     },
     function fold(g, W, H, p, k0, say) { // 正方形沿对角线折起来

@@ -39,22 +39,42 @@
   // ------------------------------------------------------------ 自动轮播：看得见时才走，用户动过就停
   const tabKeys = (list, pick) => list.forEach((b, i) => { b.tabIndex = i ? -1 : 0; b.addEventListener('click', () => pick(b, true)); b.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); const n = list[(i + d + list.length) % list.length]; n.focus(); pick(n, true); } }); });
   const mark = (list, b) => { for (const t of list) { t.setAttribute('aria-selected', t === b); t.tabIndex = t === b ? 0 : -1; } };
-  function rota(el, next) { let on = !calm, seen = false, due = false, tm = 0; const fire = () => { due = false; if (on) next(); }; new IntersectionObserver((e) => { seen = e[0].isIntersecting; if (seen && due) fire(); }, { threshold: .45 }).observe(el); return { later(ms) { clearTimeout(tm); if (on) tm = setTimeout(() => { if (seen && !document.hidden) fire(); else due = true; }, ms); }, stop() { on = false; clearTimeout(tm); }, get on() { return on; } }; }
+  function rota(el, next) { let on = !calm, seen = false, due = false, tm = 0; const fire = () => { due = false; if (on) next(); }; new IntersectionObserver((e) => { seen = e[0].isIntersecting; if (seen && due) fire(); }, { threshold: .45 }).observe(el); return { later(ms) { clearTimeout(tm); if (on) tm = setTimeout(() => { if (seen && !document.hidden) fire(); else due = true; }, ms); }, stop() { on = false; clearTimeout(tm); }, start() { on = !calm; due = false; clearTimeout(tm); }, get on() { return on; } }; }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { penR.later(1500); boardR.later(1500); } });
   // ------------------------------------------------------------ AI 笔：手写与画好的图，左右拖着对比
   const swipe = $('#swipe'), wipe = $('#wipe'), pens = $$('[data-pen]'); let wr = 0; const setW = (v) => { wipe.value = v; swipe.style.setProperty('--x', v + '%'); swipe.classList.toggle('w', v > 14); swipe.classList.toggle('d', v < 46); }, stopW = () => cancelAnimationFrame(wr);
   const penR = rota(swipe, () => pickPen(pens[(pens.findIndex((t) => t.getAttribute('aria-selected') === 'true') + 1) % pens.length]));
-  function showW(wait) { stopW(); if (calm) { setW(50); return; } setW(100); const t0 = performance.now() + wait; const f = (t) => { const k = Math.max(0, Math.min(1, (t - t0) / 1900)), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; setW(100 - 100 * e); if (k < 1) wr = requestAnimationFrame(f); else penR.later(2600); }; wr = requestAnimationFrame(f); }
-  const mine = () => { stopW(); penR.stop(); }; wipe.addEventListener('pointerdown', mine); wipe.addEventListener('input', () => { mine(); setW(+wipe.value); }); setW(100);
+  // 每个例子第一遍演示完之前，滑条拖不动
+  const played = new Set(), nowPen = () => pens.find((t) => t.getAttribute('aria-selected') === 'true').dataset.pen, lock = () => { const l = !calm && !played.has(nowPen()); wipe.disabled = l; swipe.classList.toggle('lock', l); }; lock();
+  function showW(wait) { stopW(); if (calm) { setW(50); return; } setW(100); const t0 = performance.now() + wait; const f = (t) => { const k = Math.max(0, Math.min(1, (t - t0) / 1900)), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; setW(100 - 100 * e); if (k < 1) wr = requestAnimationFrame(f); else { played.add(nowPen()); lock(); penR.later(2600); } }; wr = requestAnimationFrame(f); }
+  const mine = () => { if (wipe.disabled) return; stopW(); penR.later(6000); }; wipe.addEventListener('pointerdown', mine); wipe.addEventListener('input', () => { mine(); setW(+wipe.value); }); setW(100);
   new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); showW(1100); } }, { threshold: .55 }).observe(swipe);
-  function pickPen(b, user) { if (user) penR.stop(); const k = b.dataset.pen, im = [$('.before', swipe), $('.after', swipe)]; mark(pens, b); stopW(); setW(100); im[0].src = 'assets/pen/' + k + '1.webp'; im[1].src = 'assets/pen/' + k + '2.webp'; Promise.all(im.map((i) => i.decode().catch(() => 0))).then(() => { if (b.getAttribute('aria-selected') === 'true') showW(1000); }); }
+  function pickPen(b, user) { if (user) penR.start(); const k = b.dataset.pen, im = [$('.before', swipe), $('.after', swipe)]; mark(pens, b); lock(); stopW(); setW(100); im[0].src = 'assets/pen/' + k + '1.webp'; im[1].src = 'assets/pen/' + k + '2.webp'; Promise.all(im.map((i) => i.decode().catch(() => 0))).then(() => { if (b.getAttribute('aria-selected') === 'true') showW(1000); }); }
   tabKeys(pens, pickPen);
   // ------------------------------------------------------------ 黑板
   const boards = $$('[data-board]'), views = $$('#board img'), boardR = rota($('#board'), () => pickBoard(boards[(boards.findIndex((t) => t.getAttribute('aria-selected') === 'true') + 1) % boards.length]));
-  function pickBoard(b, user) { if (user) boardR.stop(); mark(boards, b); const v = views[+b.dataset.board]; v.loading = 'eager'; v.decode().catch(() => 0).then(() => { if (b.getAttribute('aria-selected') === 'true') views.forEach((x) => x.classList.toggle('on', x === v)); }); boardR.later(4600); }
+  // 第一轮没放完时点按钮不响应；之后点了就跳过去，再接着往后放
+  let round = !calm; const holdB = () => boards.forEach((b) => b.setAttribute('aria-disabled', round)); holdB();
+  function pickBoard(b, user) { if (user && round) return; if (!user && b === boards[0]) { round = false; holdB(); } mark(boards, b); const v = views[+b.dataset.board]; v.loading = 'eager'; v.decode().catch(() => 0).then(() => { if (b.getAttribute('aria-selected') === 'true') views.forEach((x) => x.classList.toggle('on', x === v)); }); boardR.later(4600); }
   tabKeys(boards, pickBoard); boardR.later(4600);
   // ------------------------------------------------------------ 作品横条：鼠标也能拖
-  const strip = $('#strip'); let g = null; strip.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') { g = { x: e.clientX, s: strip.scrollLeft }; strip.classList.add('held'); } }); addEventListener('pointermove', (e) => { if (g) strip.scrollLeft = g.s - (e.clientX - g.x); }); addEventListener('pointerup', () => { g = null; strip.classList.remove('held'); });
+  // 一直循环着滚：划一下只是加速，按住不动才拽得住，松手接着滚
+  const strip = $('#strip');
+  if (!calm) {
+    const own = [...strip.children]; own.forEach((f) => { const c = f.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.inert = true; strip.append(c); }); strip.classList.add('auto');
+    const V = 48; let seen = false, raf = 0, last = 0, x = 0, v = V, g = null;
+    const tick = (t) => {
+      raf = seen ? requestAnimationFrame(tick) : 0; const d = Math.min(50, t - last) / 1000, w = strip.children[own.length].offsetLeft - own[0].offsetLeft; last = t;
+      if (Math.abs(strip.scrollLeft - x) > 2) x = strip.scrollLeft; // 滚轮、键盘滚过
+      if (g && (g.moved || t - g.t > 260)) { x -= g.dx; g.v = g.v * 0.8 + (d ? -g.dx / d : 0) * 0.2; g.dx = 0; } else { v += (V - v) * Math.min(1, d * 1.6); x += v * d; if (g) g.dx = 0; }
+      x = ((x % w) + w) % w; strip.scrollLeft = x;
+    };
+    new IntersectionObserver((e) => { seen = e[0].isIntersecting; if (seen && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }).observe(strip);
+    strip.addEventListener('pointerdown', (e) => { if (!e.isPrimary || e.button) return; g = { id: e.pointerId, x: e.clientX, x0: e.clientX, t: performance.now(), dx: 0, v: 0, moved: false }; strip.classList.add('held'); });
+    addEventListener('pointermove', (e) => { if (!g || e.pointerId !== g.id) return; if (!g.moved && Math.abs(e.clientX - g.x0) > 5) g.moved = true; g.dx += e.clientX - g.x; g.x = e.clientX; });
+    const off = (e) => { if (!g || e.pointerId !== g.id) return; if (g.moved) v = Math.max(-2600, Math.min(2600, g.v)); g = null; strip.classList.remove('held'); }; addEventListener('pointerup', off); addEventListener('pointercancel', off);
+    strip.addEventListener('contextmenu', (e) => e.preventDefault()); // 长按是拽住，不弹菜单
+  }
   // ------------------------------------------------------------ 界面图：滚进来时放平
   const tilt = $('.tilt'), flat = () => { const r = tilt.getBoundingClientRect(), p = Math.max(0, Math.min(1, (innerHeight - r.top) / (innerHeight * 0.85))); tilt.style.setProperty('--p', p.toFixed(3)); }; if (!calm) { addEventListener('scroll', flat, { passive: true }); flat(); }
 })();

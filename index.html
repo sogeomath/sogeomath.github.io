@@ -18,7 +18,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Sogeo","alternateName":"Sogeo 立体几何绘图器","url":"https://sogeomath.github.io/app/","applicationCategory":"EducationalApplication","operatingSystem":"Any","inLanguage":"zh-CN","description":"立体几何绘图器：虚实线自动切换，截面、外接球、翻折、动点最值都能拖着看，AI 可以按题目画图。"}</script>
 <link rel="icon" href="assets/logo.svg">
 <link rel="preload" href="fonts/serif-zh.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=5df9325b">
+<link rel="stylesheet" href="css/site.css?v=ecaeb02a">
 <script>(function(){var l=(/[?&]lang=(zh|en)/.exec(location.search)||[])[1];try{l=l||localStorage.getItem('sogeo.lang')}catch(e){}l=l||(/bot|crawl|spider|slurp/i.test(navigator.userAgent)||/^zh/i.test(navigator.language||'zh')?'zh':'en');var d=document.documentElement;d.lang=l==='en'?'en':'zh-CN';d.classList.add('js')})()</script>
 </head>
 <body>
@@ -81,7 +81,7 @@
     <div class="head"><h2 data-i="pT">用手写下来，<br>它就画出来</h2><p data-i="pP">这支叫 AI 笔。想画什么，直接在图上写；写完点“合成图形”，它认出你的字，照着画好。</p></div>
     <div class="pen-in">
       <div class="tabs up" role="tablist" aria-label="AI 笔示例" data-ia="penTabs">
-        <button role="tab" aria-selected="true" data-pen="a"><b data-i="p1t">写一句要求</b><span data-i="p1p">“取 BB₁ 中点 E，作截面 ACE”，写在旁边就行。</span></button>
+        <button role="tab" aria-selected="true" data-pen="a"><b data-i="p1t">写一句要求</b><span data-i="p1p">“取出截面 BDD₁B₁，标出半径”，写在旁边就行。</span></button>
         <button role="tab" aria-selected="false" data-pen="b"><b data-i="p2t">随手画一道线</b><span data-i="p2p">歪一点没关系。它看得出你要的是高，垂足和直角都给你标准。</span></button>
         <button role="tab" aria-selected="false" data-pen="c"><b data-i="p3t">抄下一道题</b><span data-i="p3p">把题目写在空白处，它在旁边画出整张新图，原来的图不动。</span></button>
       </div>
@@ -103,7 +103,7 @@
     <div class="steps">
       <article><h3 data-i="s1t">从底面长出来</h3><p data-i="s1p">画好底面，拉伸成柱，收一收变成棱台，再收到一点就是棱锥。立体的某个面、截面，也能接着往外长。</p></article>
       <article><h3 data-i="s2t">转到哪，虚线跟到哪</h3><p data-i="s2p">被挡住的棱自动画成虚线，转过来又变回实线。不用再想哪条该断、哪条该连。</p></article>
-      <article><h3 data-i="s3t">截面，取下来看</h3><p data-i="s3p">点三个点就有截面。还能把它单独取出来，正对着你摆平，原图一变它也跟着变。</p></article>
+      <article><h3 data-i="s3t">截面，取下来看</h3><p data-i="s3p">正方体里塞四个两两相切的球，相切在哪？沿 BDD₁B₁ 切一刀，截面正好过两个球心。取出来正对着你摆平，切点和半径一眼就看清。</p></article>
       <article><h3 data-i="sft">沿着折痕，折起来</h3><p data-i="sfp">选好要折的部分和折痕，拖一下滑动条，纸片就立起来。折到多少度，二面角和线段有多长，数字一直跟着变。</p></article>
       <article><h3 data-i="s4t">三种球，一键生成</h3><p data-i="s4p">内切球碰到面，棱切球碰到棱，外接球过顶点。半径直接写成 √3 这样的精确值。</p></article>
       <article><h3 data-i="s5t">最值，拖出来给人看</h3><p data-i="s5p">M 一动，线段的长短马上画成曲线。最低点在哪、为什么在那，一眼就看明白。</p></article>
@@ -254,8 +254,8 @@
   </div>
   <div class="wrap base"><span>© 2027 Sogeo</span><div class="lang" role="group" aria-label="Language"><button data-lang="zh" lang="zh-CN">中文</button><button data-lang="en" lang="en">EN</button></div></div>
 </footer>
-<script src="js/geo.js?v=5df9325b"></script>
-<script src="js/text.js?v=5df9325b"></script>
-<script src="js/site.js?v=5df9325b"></script>
+<script src="js/geo.js?v=ecaeb02a"></script>
+<script src="js/text.js?v=ecaeb02a"></script>
+<script src="js/site.js?v=ecaeb02a"></script>
 </body>
 </html>
