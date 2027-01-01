@@ -32,6 +32,17 @@
   play.addEventListener('click', run);
   const tabs = $$('[data-demo]'); function pick(b) { const live = !!$('iframe', frame); demo = b.dataset.demo; for (const t of tabs) { t.setAttribute('aria-selected', t === b); t.tabIndex = t === b ? 0 : -1; } $('#demo-p').textContent = L.demo[demo]; $('#demo-open').href = 'demos/' + demo + '.html'; if (live) run(); else { const i = $('#play img'); i.src = 'assets/demo-' + demo + '.webp'; $('#play source').srcset = 'assets/demo-' + demo + '-m.webp'; i.alt = L.demo[demo]; } }
   tabs.forEach((b, i) => { b.tabIndex = i ? -1 : 0; b.addEventListener('click', () => pick(b)); b.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); pick(n); } }); });
+  // ------------------------------------------------------------ 下载：照常下载，同时说明怎么装、没反应怎么办
+  const dlg = $('#dl'), UA = navigator.userAgent, inBox = /MicroMessenger|QQ\/|QQBrowser\/.*MQQ|DingTalk|Lark|Feishu|; wv\)/i.test(UA), apple = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1), TAG = { apk: 'tag/v2.0.5', setup: 'tag/win-v2.0.2', portable: 'tag/win-v2.0.2' };
+  for (const a of $$('[data-dl]')) a.addEventListener('click', (e) => {
+    const k = a.dataset.dl, D = L.dl, no = apple && k === 'apk', stop = inBox || no; if (stop) e.preventDefault();
+    $('#dl-t').textContent = no ? D.web : inBox ? D.boxed : D.going(D.name[k]);
+    $('#dl-b').innerHTML = (no ? [D.ios] : inBox ? [D.wx, D.how[k]] : [D.ok, D.no, D.how[k]]).concat(no ? [] : D.alt.replace('@', 'https://github.com/zhengjy654321/Solid-geometry-drawing/releases/' + TAG[k])).map((x) => '<p>' + x + '</p>').join('');
+    const c = $('#dl-c'), go = $('#dl-a'); c.hidden = no; c.textContent = D.copy; go.textContent = no ? D.web : D.again; go.href = no ? 'app/' : a.href;
+    c.onclick = async () => { let ok = true; try { await navigator.clipboard.writeText(a.href); } catch (x) { const i = document.createElement('textarea'); i.value = a.href; dlg.append(i); i.select(); ok = document.execCommand('copy'); i.remove(); } c.textContent = ok ? L.dl.copied : a.href; };
+    if (!dlg.open) dlg.showModal();
+  });
+  $('.dl-x').addEventListener('click', () => dlg.close()); dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
   // ------------------------------------------------------------ 复制
   for (const copy of $$('.copy')) { let ct = 0;
     copy.addEventListener('click', async () => { const s = copy.querySelector('span'), now = L; let ok = true; try { await navigator.clipboard.writeText(L.prompt); } catch (e) { const r = document.createRange(); r.selectNodeContents($('#prompt')); const q = getSelection(); q.removeAllRanges(); q.addRange(r); try { ok = document.execCommand('copy'); } catch (x) { ok = false; } } s.textContent = ok ? now.copied : now.copyFail; copy.classList.toggle('done', ok); clearTimeout(ct); ct = setTimeout(() => { s.innerHTML = L === TEXT.en ? L.copy : zh.copy; copy.classList.remove('done'); }, 2600); });

@@ -18,7 +18,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Sogeo","alternateName":"Sogeo 立体几何绘图器","url":"https://sogeomath.github.io/app/","applicationCategory":"EducationalApplication","operatingSystem":"Any","inLanguage":"zh-CN","description":"立体几何绘图器：虚实线自动切换，截面、外接球、翻折、动点最值都能拖着看，AI 可以按题目画图。"}</script>
 <link rel="icon" href="assets/logo.svg">
 <link rel="preload" href="fonts/serif-zh.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=ea973ee2">
+<link rel="stylesheet" href="css/site.css?v=0b292984">
 <script>(function(){var l=(/[?&]lang=(zh|en)/.exec(location.search)||[])[1];try{l=l||localStorage.getItem('sogeo.lang')}catch(e){}l=l||(/bot|crawl|spider|slurp/i.test(navigator.userAgent)||/^zh/i.test(navigator.language||'zh')?'zh':'en');var d=document.documentElement;d.lang=l==='en'?'en':'zh-CN';d.classList.add('js')})()</script>
 </head>
 <body>
@@ -50,7 +50,12 @@
     <div class="hero-t">
       <h1 data-i="h1"><span>立体几何，</span><span>一转就明白。</span></h1>
       <p class="lead" data-i="lead">Sogeo 是给数学课用的立体几何绘图器。画一个底面，拉起来就是立体；转到哪个角度，虚线实线都自动画对。</p>
-      <div class="cta"><a class="btn big" href="app/" data-i="enter">立即进入</a><span class="fine" data-i="fine">不用注册，打开就能画</span></div>
+      <div class="get" id="get">
+        <a class="g g-web" href="app/"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span><b data-i="gW">网页版</b><small data-i="gWd">立即进入，不用装</small></span></a>
+        <a class="g g-apk" href="https://4ksgnmykjwhx3.doubaoapps.com/spark/app/app_17hhnb1mw5u/runtime/api/v1/storage/object/bucket_aadk5x4yysilw/1886178100110361.apk" data-dl="apk"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 18.5h3"/></svg><span><b data-i="gA">手机版</b><small data-i="gAd">安卓，6 MB</small></span></a>
+        <a class="g g-setup" href="https://4ksgnmykjwhx3.doubaoapps.com/spark/app/app_17hhnb1mw5u/runtime/api/v1/storage/object/bucket_aadk5x4yysilw/1886177599194188.exe" data-dl="setup"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8.5 21h7M12 7v6m-2.6-2.4L12 13l2.6-2.4"/></svg><span><b data-i="gS">电脑版 · 安装版</b><small data-i="gSd">Windows，110 MB</small></span></a>
+        <a class="g g-portable" href="https://4ksgnmykjwhx3.doubaoapps.com/spark/app/app_17hhnb1mw5u/runtime/api/v1/storage/object/bucket_aadk5x4yysilw/1886177694150665.exe" data-dl="portable"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="9" width="12" height="12.5" rx="2.4"/><path d="M8.5 9V3h7v6M11 5.8h.01M13 5.8h.01"/></svg><span><b data-i="gP">电脑版 · 免安装</b><small data-i="gPd">双击就开，100 MB</small></span></a>
+      </div>
     </div>
     <div class="hero-g">
       <canvas id="hero" tabindex="0" role="img" aria-label="可以拖动旋转的正方体，一个平面正在截它" data-ia="heroAlt"></canvas>
@@ -244,6 +249,7 @@
 </section>
 </main>
 
+<dialog id="dl" aria-labelledby="dl-t"><button class="dl-x" data-ia="close" aria-label="关闭">✕</button><h3 id="dl-t"></h3><div id="dl-b"></div><div class="dl-f"><button class="btn ghost" id="dl-c"></button><a class="btn" id="dl-a"></a></div></dialog>
 <footer>
   <div class="wrap map">
     <div class="about"><a class="brand" href="#top"><img src="assets/logo.svg" alt="" width="34" height="34"><span>Sogeo</span></a><p data-i="ftP">把立体几何画出来，转起来。</p></div>
@@ -251,12 +257,13 @@
       <div><h4 data-i="m1">产品</h4><a href="app/" data-i="enter">立即进入</a><a href="#story" data-i="nav1">怎么画</a><a href="#features" data-i="nav3">全部功能</a><a href="#class" data-i="nav4">讲课</a></div>
       <div><h4 data-i="m2">示例</h4><a href="demos/sphere.html" data-i="d1">球面与四棱锥的交线</a><a href="demos/fold.html" data-i="d4">把正方形折起来</a><a href="demos/frustum.html" data-i="d2">圆台里的四个球</a><a href="demos/moving-point.html" data-i="d3">动点与最小值</a></div>
       <div><h4>AI</h4><a href="#pen" data-i="navP">AI 笔</a><a href="#ai" data-i="m3a">接入方式</a><a href="skill/" data-i="m3b">Agent 作图技能</a><a href="skill/sogeo-solid-geometry.zip" data-i="m3c">下载技能包</a></div>
+      <div><h4 data-i="m4">下载与安装</h4><a href="app/" data-i="m4w">网页版，不用装</a><a href="https://4ksgnmykjwhx3.doubaoapps.com/spark/app/app_17hhnb1mw5u/runtime/api/v1/storage/object/bucket_aadk5x4yysilw/1886178100110361.apk" data-dl="apk" data-i="m4a">手机版（安卓）</a><a href="https://4ksgnmykjwhx3.doubaoapps.com/spark/app/app_17hhnb1mw5u/runtime/api/v1/storage/object/bucket_aadk5x4yysilw/1886177599194188.exe" data-dl="setup" data-i="m4s">电脑安装版</a><a href="https://4ksgnmykjwhx3.doubaoapps.com/spark/app/app_17hhnb1mw5u/runtime/api/v1/storage/object/bucket_aadk5x4yysilw/1886177694150665.exe" data-dl="portable" data-i="m4p">电脑免安装版</a></div>
     </nav>
   </div>
   <div class="wrap base"><span>© 2027 Sogeo</span><div class="lang" role="group" aria-label="Language"><button data-lang="zh" lang="zh-CN">中文</button><button data-lang="en" lang="en">EN</button></div></div>
 </footer>
-<script src="js/geo.js?v=ea973ee2"></script>
-<script src="js/text.js?v=ea973ee2"></script>
-<script src="js/site.js?v=ea973ee2"></script>
+<script src="js/geo.js?v=0b292984"></script>
+<script src="js/text.js?v=0b292984"></script>
+<script src="js/site.js?v=0b292984"></script>
 </body>
 </html>
