@@ -25,6 +25,7 @@
   .url { overflow-wrap: anywhere; color: var(--muted); font-size: 14px; }
   figure { margin: 12px 0 4px; } figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; } figcaption { color: var(--muted); font-size: 14px; margin-top: 6px; }
   .warn { background: #fff1df; border-left: 4px solid #f0a03c; border-radius: 4px 12px 12px 4px; padding: 10px 14px; } .k { font-weight: 700; color: var(--hot); }
+  ol.s .pay { background: #e8f6ec; border: 2px solid #3ba55d; border-radius: 14px; padding: 12px 16px; margin: 4px 0 14px; } .pay b { color: #146c34; }
   .m { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #f8fafd; font-size: 14px; line-height: 1.5; display: grid; grid-template-columns: 128px 1fr; } .m > div { padding: 14px 12px; } .m .l { background: #eef2f9; display: grid; gap: 6px; align-content: start; } .m .l span { padding: 5px 10px; border-radius: 8px; color: var(--muted); } .m .l .c { background: #fff; color: var(--fg); font-weight: 700; }
   .m b { display: block; font-size: 16px; margin-bottom: 8px; } .m i { font-style: normal; display: inline-block; background: #17233c; color: #fff; border-radius: 8px; padding: 6px 14px; } .m .f { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; margin: 8px 0; color: var(--muted); overflow-wrap: anywhere; } .m .f.h { margin: 16px 12px 16px 0; } .m .h { outline: 3px solid #f0562b; outline-offset: 3px; position: relative; } .m .h::after { content: attr(data-n); position: absolute; right: -16px; top: -16px; width: 24px; height: 24px; border-radius: 50%; background: #f0562b; color: #fff; text-align: center; font: 700 14px/24px system-ui; }
   .faq { margin-top: 40px; } .faq h2 { font-size: 26px; margin: 0 0 12px; } details { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 18px; margin-bottom: 10px; } summary { cursor: pointer; font-weight: 700; } details p { margin: 8px 0 2px; }
@@ -47,8 +48,9 @@
         <p>用手机号收验证码登录，没注册过的照提示注册。</p>
         <p class="warn">平时聊天用的 DeepSeek 网页和手机应用里没有 Key，一定要到“开放平台”。</p></li>
       <li><h3>充一点钱</h3>
+        <p class="pay"><b>充 10 块钱左右，就能用很长时间（约一两个月）。</b>可以先从 3 块、5 块开始。<br>这是模型官方收的费，<b>不是本工具收费</b>。</p>
         <a class="go" href="https://platform.deepseek.com/top_up" target="_blank" rel="noopener">打开充值页</a>
-        <p>选金额，用支付宝或微信付款。页面要求实名认证的话，先照提示做完。用多少扣多少，第一次充最少的就够试。</p>
+        <p>选金额，用支付宝或微信付款。页面要求实名认证的话，先照提示做完。用多少扣多少，具体能用多久，看你用得多不多、选的是哪个模型。</p>
         <p class="warn">跟 DeepSeek 聊天不要钱，但 API 是收费的。余额是 0 的时候，Key 填对了也用不了。</p></li>
       <li><h3>创建 API Key，马上复制</h3>
         <a class="go" href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">打开 API keys 页面</a>
@@ -73,8 +75,9 @@
         <ol><li>填手机号，点“获取验证码”。</li><li>填收到的验证码，勾上“我已阅读并同意”。</li><li>点“立即登录”。没注册过的手机号会自动注册，用微信扫码也行。</li></ol>
         <figure><img src="img/w_mm.webp" alt="MiniMax 登录页" width="585" height="680" style="max-width:420px" loading="lazy"><figcaption>MiniMax 登录页，2027 年 1 月截图。</figcaption></figure></li>
       <li><h3>充一点钱</h3>
+        <p class="pay"><b>充 10 块钱左右，就能用很长时间（约一两个月）。</b>可以先从 3 块、5 块开始。<br>这是模型官方收的费，<b>不是本工具收费</b>。</p>
         <a class="go" href="https://platform.minimax.cn/user-center/payment/balance" target="_blank" rel="noopener">打开账户余额</a>
-        <p>点“立即充值”，用支付宝或微信付款。用多少扣多少，第一次充最少的就够试。</p></li>
+        <p>点“立即充值”，用支付宝或微信付款。用多少扣多少，具体能用多久，看你用得多不多、选的是哪个模型。</p></li>
       <li><h3>创建 API Key，马上复制</h3>
         <a class="go" href="https://platform.minimax.cn/user-center/basic-information/interface-key" target="_blank" rel="noopener">打开接口密钥页面</a>
         <ol><li>点“创建新的 API Key”。</li><li>名字随便起，比如 Sogeo，点确定。</li><li>点“复制”。</li></ol>
@@ -104,6 +107,7 @@
         <figure><div class="m" role="img" aria-label="在按量付费区域点创建，再复制"><div class="l"><span>首页</span><span class=c>API Keys</span><span>用量分析</span><span>账单</span></div><div><b>API Keys</b><div class="f">按量付费　｜　Token Plan</div><i class="h" data-n="1">创建 API Key</i><div class="f h" data-n="2">描述：Sogeo</div><div class="f">sk-••••••••••••••••••••</div><i class="h" data-n="3">复制</i></div></div><figcaption>示意图，不是真截图。按钮的位置和叫法，以你打开的页面为准。</figcaption></figure>
         <p class="warn">这串 Key <b>只显示一次</b>，先粘到备忘录里存着。不要用 Token Plan 的 Key（sk-sp- 开头），在 Sogeo 里用不了。</p></li>
       <li><h3>看看要不要充值、开通模型</h3>
+        <p class="pay"><b>充 10 块钱左右，就能用很长时间（约一两个月）。</b>可以先从 3 块、5 块开始。<br>这是模型官方收的费，<b>不是本工具收费</b>。</p>
         <ul><li><b>充值</b>：到左边的“账单”里点“充值”。新用户有些模型有免费额度，在平台的“权益”页面能看到，用完才扣钱。</li><li><b>用 DeepSeek</b>：一般不用另外开通，直接做下一步。</li><li><b>用 MiniMax</b>：要先开通。打开模型市场，搜 MiniMax，在它的卡片上点“立即开通”，再确认授权。</li></ul>
         <a class="go" href="https://www.qianwenai.com/models?search=MiniMax-M4" target="_blank" rel="noopener">打开模型市场</a>
         <figure><img src="img/w_qw2.webp" alt="模型市场里的 MiniMax 卡片" width="600" height="550" style="max-width:420px" loading="lazy"><figcaption>模型市场，2027 年 1 月截图。登录以后才看得到“立即开通”。</figcaption></figure></li>
