@@ -62,8 +62,9 @@
         h('p', null, '图可以转、可以拖，截面、翻折、动点都能自己动手试。'),
         h('p', { class: 'tip-bell', html: BELL + '<span>关掉以后还想看，点顶上的铃铛。</span>' }),
         h('div', { class: 'tip-say' }, h('b', null, '目前实测：豆包、千问这些 AI 应用画图可能不准确，画的时间长，结果也不稳定。'), h('b', null, '请尽快接入 API，在网页里直接画图，还能用 AI 笔等功能。'), SG.guideLink()),
-        h('div', { class: 'tip-site' }, h('small', null, '官网'), h('b', null, 'sogeomath.github.io')),
-        h('p', null, h('strong', null, '请尽量用浏览器打开。'), '如果你现在是在豆包、微信这类应用里打开的，编辑、下载、全屏可能用不了。点下面的按钮复制链接，粘到手机或电脑的浏览器里打开，当前的图也会一起过去。已经在浏览器里的不用管。'), btn, out),
+        h('a', { class: 'tip-site', href: SITE, target: '_blank', rel: 'noopener' }, h('small', null, '官网（点这里进入）'), h('b', null, 'sogeomath.github.io')),
+        h('b', { class: 'tip-big' }, '请尽量用浏览器打开，记住上面的官网地址。'),
+        h('p', null, '如果你现在是在豆包、微信这类应用里打开的，编辑、下载、全屏可能用不了。点下面的按钮复制链接，粘到手机或电脑的浏览器里打开，当前的图也会一起过去。已经在浏览器里的不用管。'), btn, out),
       [{ label: '不再提醒', onClick: (close) => { try { localStorage.setItem(KEY, 'no'); } catch (e) { /* 存不了，下次还会提示 */ } close(1); return false; } }, { label: '确认', primary: true, value: 1 }]).then(() => tuck(box, first));
     }
   }
