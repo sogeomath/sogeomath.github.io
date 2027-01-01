@@ -36,7 +36,7 @@
   }
 
   // ================================================================ 加载画面（样式和文字在页面最前面，程序没下载完就能看到）
-  const ready = () => { const b = document.getElementById('boot'); if (!b) return; b.classList.add('off'); setTimeout(() => b.remove(), 320); };
+  const ready = () => { const b = document.getElementById('boot'); if (!b) return; const off = () => { b.classList.add('off'); setTimeout(() => b.remove(), 320); }; if (window.SG_SPLASH) window.SG_SPLASH(off); else off(); };
 
   // ================================================================ 欢迎提示
   const KEY = 'sogeo.tip2'; // 公告有大改动就换个名字，点过“不再提醒”的人也会再看到一次
@@ -50,7 +50,7 @@
     try { if (window.parent !== window && window.parent.location.origin === location.origin) return; } catch (e) { /* 在别人的网页里：照常提示 */ }
     if (navigator.webdriver && !window.SG_TIP) return; // 程序自动打开检查时不挡
     later(); function later() {
-      if (!document.getElementById('modal').classList.contains('hidden')) { setTimeout(later, 400); return; } // 别的对话框关掉以后再出来
+      if ((window.SG_SPLASH && document.getElementById('boot')) || !document.getElementById('modal').classList.contains('hidden')) { setTimeout(later, window.SG_SPLASH ? 120 : 400); return; } // 别的对话框关掉以后再出来
       show(true);
     }
     function show(first) {
