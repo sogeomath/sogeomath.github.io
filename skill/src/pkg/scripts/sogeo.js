@@ -3,13 +3,13 @@
  * Sogeo 立体几何：把作图指令（spec.json）变成可交互的 HTML，并自动检查。
  *   node sogeo.js make spec.json -o 图.html [--image 题目.png ...] [--force]
  *   node sogeo.js edit 旧图.html spec.json -o 新图.html [--image ...]
- *   node sogeo.js describe 图.html            看图里有什么（改图、答疑之前先看）
- *   node sogeo.js check 图.html [--offline]   用真实的鼠标操作检查，并放到网站上再验一遍
+ *   node sogeo.js describe 图.html            看图里有什么（改图之前先看）
+ *   node sogeo.js check 图.html [--offline]   用真实的鼠标操作检查，并放到网站上再验一遍；也可以写发布后的网址
  * 需要 Playwright 和 Chromium。退出码：0 正常；1 失败；2 生成了，但有问题要处理。
  */
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), { execSync } = require('child_process'), { pathToFileURL } = require('url');
-const SITE = process.env.SOGEO_SITE || 'https://sogeomath.github.io/', ENGINE = path.join(__dirname, '..', 'assets', 'engine.html');
+const SITE = process.env.SOGEO_SITE || 'https://sogeomath.github.io/app/', ENGINE = path.join(__dirname, '..', 'assets', 'engine.html');
 const say = (...a) => console.log(...a), die = (m) => { console.error('✗ ' + m); process.exit(1); };
 
 function playwright() {
@@ -63,7 +63,7 @@ async function make(a, edit) {
   fs.writeFileSync(out, r.html); fs.writeFileSync(stem + '.json', r.json);
   await page.locator('#stage').screenshot({ path: stem + '.png' });
   await b.close();
-  say('✓ 已生成：\n  ' + out + '（交给用户的可交互网页）\n  ' + stem + '.json（原图，网站里点“打开”可以用，改图也用得到）\n  ' + stem + '.png（截图，请看一眼）');
+  say('✓ 已生成：\n  ' + out + '（交给用户的成品）\n  ' + stem + '.json（自己留着，以后改图用；用户要才给）\n  ' + stem + '.png（截图，请看一眼）');
   say('\n图里有：' + Object.entries(r.counts).map(([k, n]) => k + ' ' + n).join('，'));
   if (r.measures.length) say('度量：\n  ' + r.measures.join('\n  '));
   for (const e of r.extrema || []) say('最值“' + e.label + '”：程序算出 ' + e.程序算出 + '，位置 ' + JSON.stringify(e.程序的位置) + ' → ' + ({ ok: '✓ 和你的一致', multi: '值一致，位置不同（可能有多个最值点）', mismatch: '✗ 和你的对不上', noai: '你没有给出数值', error: '✗ 算不出来' }[e.status] || e.status));
@@ -141,8 +141,13 @@ async function controls(page, R, tag, touch) {
 }
 async function check(a) {
   const f = a._[0]; if (!f) die('用法：check 图.html');
-  const file = path.resolve(f), pack = readPack(file), stem = file.replace(/\.html?$/i, ''), R = new Report(), { b, pw } = await launch(), url = pathToFileURL(file).href;
-  void pw;
+  const web = /^https?:\/\//.test(f), file = web ? '' : path.resolve(f), stem = web ? path.resolve('链接') : file.replace(/\.html?$/i, ''), R = new Report(), { b } = await launch(), url = web ? f : pathToFileURL(file).href;
+  let pack = web ? null : readPack(file);
+  if (web) {
+    const t = await b.newPage(); await t.goto(url, { timeout: 45000 }).catch((e) => die('网址打不开：' + e.message.split('\n')[0])); await t.waitForTimeout(2500);
+    pack = await t.evaluate(() => window.SG_DATA || null).catch(() => null); const inner = !pack && (await Promise.all(t.frames().map((x) => x.evaluate(() => !!window.SG_DATA).catch(() => false)))).some(Boolean); await t.close();
+    if (!pack) { await b.close(); die(inner ? '平台把网页套在了小框里，脚本查不了。请用你的浏览器打开这个网址，亲手试：转图、拖滑动条、点“编辑”能不能跳过去。' : '这个网址打开后不是 Sogeo 的图，确认发布的是生成的那个 HTML。'); }
+  }
   const open = async (o, label) => { const c = await b.newContext(Object.assign({ reducedMotion: 'reduce' }, o)), p = await c.newPage(), errs = []; p.setDefaultTimeout(8000); p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/ERR_|Failed to load/.test(m.text())) errs.push(m.text()); }); await p.goto(url); await p.waitForFunction(() => window.SG && SG.app && SG.app.dl, null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(500); R.ok(await p.evaluate(() => !!(window.SG && SG.app && SG.app.dl)), label + '能打开'); await p.evaluate(inPage); return { c, p, errs }; };
   const q = (p, fn, x) => p.evaluate(fn, x);
 
@@ -171,9 +176,11 @@ async function check(a) {
   if (up) { const t = await c.newPage(); try { const r = await t.goto(SITE, { timeout: 30000 }); up = r && r.ok(); } catch (e) { up = false; R.hint('网站打不开（' + e.message.split('\n')[0].slice(0, 120) + '）'); } await t.close(); }
   if (!up) R.hint('没有联网验证：这台机器打不开 ' + SITE + '，这一步跳过了，要告诉用户');
   else {
-    await p.click('#topbar [data-act="go:edit"]'); await p.waitForSelector('#modal:not(.hidden)'); const [w] = await Promise.all([c.waitForEvent('page', { timeout: 15000 }), p.click('#modal .foot .primary')]); const we = []; w.setDefaultTimeout(15000); w.on('pageerror', (e) => we.push(e.message));
+    await p.click('#topbar [data-act="go:edit"]'); await p.waitForSelector('#modal:not(.hidden)'); R.ok(await p.isVisible('#modal .vw-copy') && await p.isVisible('#modal .vw-save'), '有“复制链接”和“下载”'); const [w] = await Promise.all([c.waitForEvent('page', { timeout: 15000 }), p.click('#modal .foot .primary')]); const we = []; w.setDefaultTimeout(15000); w.on('pageerror', (e) => we.push(e.message));
     const came = await w.waitForFunction((n) => window.SG && SG.app && SG.app.S.objects.length === n, n0, { timeout: 30000 }).then(() => true, () => false); await w.waitForTimeout(700);
     R.ok(w.url().startsWith(SITE) && came, '点“编辑”跳到网站，图完整带过去', '网站上有 ' + (await q(w, () => (window.SG && SG.app ? SG.app.S.objects.length : 0)).catch(() => 0)) + ' 个对象，应有 ' + n0);
+    const pics = (pack.images || []).length, got = came ? await q(w, () => ((SG.app.problem && SG.app.problem.images) || []).length) : 0;
+    if (pics) { if (got === pics) R.ok(true, pics + ' 张题目照片也带过去了'); else { R.hint(pics + ' 张题目照片没有带到网站上（' + (pics > 3 ? '超过 3 张' : '压缩后还是太大') + '），网站会提示用户，图不受影响'); await w.click('#modal .foot .primary').catch(() => {}); } }
     if (came) { await q(w, inPage); const W = await q(w, () => __chk.look()); R.ok(!(await q(w, () => __chk.dead())).length && W.ink > 200, '网站上画得出来'); R.ok(W.labels >= L.labels, '网站上标签齐全'); await w.screenshot({ path: stem + '.检查-网站.png' }); await controls(w, R, '网站：', false); }
     errs.push(...we.map((e) => '网站：' + e)); await w.close();
   }

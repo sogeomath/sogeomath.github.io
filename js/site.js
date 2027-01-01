@@ -1,0 +1,50 @@
+(function () {
+  'use strict';
+  const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)], root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // ------------------------------------------------------------ 语言
+  const zh = {}, zhA = {}; for (const e of $$('[data-i]')) zh[e.dataset.i] = e.innerHTML; for (const e of $$('[data-ia]')) zhA[e.dataset.ia] = e.getAttribute('aria-label') || e.alt;
+  zh.title = document.title;
+  let L = TEXT[root.lang === 'en' ? 'en' : 'zh'], demo = 'sphere', lastCap = [0, 0], lastRead = '';
+  function apply(l, keep) {
+    const en = l === 'en'; L = TEXT[l]; root.lang = en ? 'en' : 'zh-CN'; document.title = en ? L.title : zh.title;
+    for (const e of $$('[data-i]')) { const t = en ? L[e.dataset.i] : zh[e.dataset.i]; if (t != null) e.innerHTML = t; }
+    for (const e of $$('[data-ia]')) { const t = en ? L[e.dataset.ia] : zhA[e.dataset.ia]; if (t) e.tagName === 'IMG' ? (e.alt = t) : e.setAttribute('aria-label', t); }
+    for (const b of $$('[data-lang]')) b.setAttribute('aria-pressed', b.dataset.lang === l);
+    for (const f of $$('.strip figure')) f.querySelector('img').alt = f.querySelector('figcaption').textContent;
+    $('#prompt').textContent = L.prompt; $('#demo-p').textContent = L.demo[demo]; $('#play img').alt = L.demo[demo]; lastRead = ''; caption(...lastCap);
+    if (keep) try { localStorage.setItem('sogeo.lang', l); } catch (e) { /* 存不了就算了 */ }
+  }
+  for (const b of $$('[data-lang]')) b.addEventListener('click', () => { const go = () => apply(b.dataset.lang, true); if (document.startViewTransition && !calm) document.startViewTransition(go); else go(); });
+  // ------------------------------------------------------------ 图
+  const cap = $('#cap'); function caption(i, d) { lastCap = [i, d]; const c = L.cap[i], t = typeof c === 'function' ? c(d) : c[d]; if (cap.textContent !== t) cap.textContent = t; }
+  const read = $('#read'); let first = true;
+  Geo.hero($('#hero'), $('#cut'), (n, s) => { const t = n ? L.poly(n, s.toFixed(2)) : L.none; if (t !== lastRead) { lastRead = t; read.innerHTML = t; } if (first) { first = false; root.classList.add('ready'); } });
+  Geo.story($('#story-c'), $$('.steps article'), caption); Geo.coda($('#coda'));
+  apply(root.lang === 'en' ? 'en' : 'zh');
+  // ------------------------------------------------------------ 导航
+  const nav = $('#nav'), burger = $('.burger'), menu = (on) => { nav.classList.toggle('open', on); burger.setAttribute('aria-expanded', on); };
+  const dark = $('.class'), bar = () => { nav.classList.toggle('solid', scrollY > 24); const r = dark.getBoundingClientRect(); nav.classList.toggle('on-dark', r.top < 40 && r.bottom > 92); }; addEventListener('scroll', bar, { passive: true }); bar();
+  burger.addEventListener('click', () => menu(!nav.classList.contains('open'))); $('#menu').addEventListener('click', (e) => { if (e.target.closest('a')) menu(false); }); addEventListener('keydown', (e) => { if (e.key === 'Escape') menu(false); });
+  const links = $$('#menu a'), spy = new IntersectionObserver((es) => { for (const e of es) { const a = links.find((x) => x.hash === '#' + e.target.id); if (a) a.classList.toggle('here', e.isIntersecting); } }, { rootMargin: '-45% 0px -50% 0px' }); for (const a of links) { const t = $(a.hash); if (t) spy.observe(t); }
+  // ------------------------------------------------------------ 真图
+  const frame = $('#frame'), play = $('#play');
+  function run() { const f = document.createElement('iframe'); f.src = 'demos/' + demo + '.html'; f.title = L.demo[demo]; f.className = 'loading'; f.addEventListener('load', () => f.classList.remove('loading')); frame.replaceChildren(f); }
+  play.addEventListener('click', run);
+  const tabs = $$('[data-demo]'); function pick(b) { const live = !!$('iframe', frame); demo = b.dataset.demo; for (const t of tabs) { t.setAttribute('aria-selected', t === b); t.tabIndex = t === b ? 0 : -1; } $('#demo-p').textContent = L.demo[demo]; $('#demo-open').href = 'demos/' + demo + '.html'; if (live) run(); else { const i = $('#play img'); i.src = 'assets/demo-' + demo + '.webp'; $('#play source').srcset = 'assets/demo-' + demo + '-m.webp'; i.alt = L.demo[demo]; } }
+  tabs.forEach((b, i) => { b.tabIndex = i ? -1 : 0; b.addEventListener('click', () => pick(b)); b.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); pick(n); } }); });
+  // ------------------------------------------------------------ 复制
+  for (const copy of $$('.copy')) { let ct = 0;
+    copy.addEventListener('click', async () => { const s = copy.querySelector('span'), now = L; let ok = true; try { await navigator.clipboard.writeText(L.prompt); } catch (e) { const r = document.createRange(); r.selectNodeContents($('#prompt')); const q = getSelection(); q.removeAllRanges(); q.addRange(r); try { ok = document.execCommand('copy'); } catch (x) { ok = false; } } s.textContent = ok ? now.copied : now.copyFail; copy.classList.toggle('done', ok); clearTimeout(ct); ct = setTimeout(() => { s.innerHTML = L === TEXT.en ? L.copy : zh.copy; copy.classList.remove('done'); }, 2600); });
+  }
+  // ------------------------------------------------------------ AI 笔：手写与画好的图，左右拖着对比
+  const swipe = $('#swipe'), wipe = $('#wipe'); let wr = 0; const setW = (v) => { wipe.value = v; swipe.style.setProperty('--x', v + '%'); swipe.classList.toggle('w', v > 14); swipe.classList.toggle('d', v < 46); }, stopW = () => cancelAnimationFrame(wr);
+  function showW(wait) { stopW(); if (calm) { setW(50); return; } setW(100); const t0 = performance.now() + wait; const f = (t) => { const k = Math.max(0, Math.min(1, (t - t0) / 1900)), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; setW(100 - 100 * e); if (k < 1) wr = requestAnimationFrame(f); }; wr = requestAnimationFrame(f); }
+  wipe.addEventListener('pointerdown', stopW); wipe.addEventListener('input', () => { stopW(); setW(+wipe.value); }); setW(100);
+  new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); showW(1100); } }, { threshold: .55 }).observe(swipe);
+  const pens = $$('[data-pen]'); function pickPen(b) { const k = b.dataset.pen, im = [$('.before', swipe), $('.after', swipe)]; for (const t of pens) { t.setAttribute('aria-selected', t === b); t.tabIndex = t === b ? 0 : -1; } stopW(); setW(100); im[0].src = 'assets/pen/' + k + '1.webp'; im[1].src = 'assets/pen/' + k + '2.webp'; Promise.all(im.map((i) => i.decode().catch(() => 0))).then(() => { if (b.getAttribute('aria-selected') === 'true') showW(900); }); }
+  pens.forEach((b, i) => { b.tabIndex = i ? -1 : 0; b.addEventListener('click', () => pickPen(b)); b.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); const n = pens[(i + d + pens.length) % pens.length]; n.focus(); pickPen(n); } }); });
+  // ------------------------------------------------------------ 作品横条：鼠标也能拖
+  const strip = $('#strip'); let g = null; strip.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') { g = { x: e.clientX, s: strip.scrollLeft }; strip.classList.add('held'); } }); addEventListener('pointermove', (e) => { if (g) strip.scrollLeft = g.s - (e.clientX - g.x); }); addEventListener('pointerup', () => { g = null; strip.classList.remove('held'); });
+  // ------------------------------------------------------------ 界面图：滚进来时放平
+  const tilt = $('.tilt'), flat = () => { const r = tilt.getBoundingClientRect(), p = Math.max(0, Math.min(1, (innerHeight - r.top) / (innerHeight * 0.85))); tilt.style.setProperty('--p', p.toFixed(3)); }; if (!calm) { addEventListener('scroll', flat, { passive: true }); flat(); }
+})();

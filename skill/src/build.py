@@ -1,7 +1,7 @@
 """重新打包技能：网页程序更新后，在仓库根目录运行 python3 skill/src/build.py（需要 node）。
 产物：skill/sogeo-solid-geometry.zip"""
 import re,os,json,base64,shutil,subprocess,zipfile,tempfile
-H=os.path.dirname(os.path.abspath(__file__)); R=os.path.abspath(H+'/../..')+'/'; N='sogeo-solid-geometry'; W=tempfile.mkdtemp(); O=W+'/'+N
+H=os.path.dirname(os.path.abspath(__file__)); R=os.path.abspath(H+'/../../app')+'/'; N='sogeo-solid-geometry'; W=tempfile.mkdtemp(); O=W+'/'+N
 rd=lambda p:open(R+p,encoding='utf-8').read()
 shutil.copytree(H+'/pkg',O) ; os.makedirs(O+'/assets',exist_ok=True); os.makedirs(O+'/references',exist_ok=True)
 safe=lambda s:re.sub(r'</(script)',r'<\\/\1',s,flags=re.I).replace('<!--','<\\!--')
@@ -41,7 +41,7 @@ js_get="const fs=require('fs');global.window=globalThis;globalThis.SG={V:{},G:{}
 T=json.loads(subprocess.check_output(['node','-e',js_get]))
 print(list(T),ver)
 exec(open(H+'/refs.py',encoding='utf-8').read())
-Z=R+'skill/'+N+'.zip'
+Z=os.path.dirname(H)+'/'+N+'.zip'
 with zipfile.ZipFile(Z,'w',zipfile.ZIP_DEFLATED) as z:
     for d,_,fs in os.walk(O):
         for f in sorted(fs): p=os.path.join(d,f); i=zipfile.ZipInfo(N+'/'+os.path.relpath(p,O),(2027,1,1,0,0,0)); i.compress_type=zipfile.ZIP_DEFLATED; i.external_attr=0o644<<16; z.writestr(i,open(p,'rb').read())

@@ -1,180 +1,247 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sogeo 立体几何绘图器</title>
-  <script>
-    // 浏览器会把旧网页留 10 分钟：打开时核对版本，旧了就自动换成最新的（每个新版本只换一次，不会反复刷新）
-    window.SG_VER = "ab315778c34030c5";
-    if (/^http/.test(location.protocol)) (async function () {
-      try {
-        var r = await fetch('version.txt', { cache: 'no-store' }), v = r.ok ? (await r.text()).trim() : '';
-        if (!/^[0-9a-f]{16}$/.test(v) || v === SG_VER || sessionStorage.getItem('sg.ver') === v) return;
-        sessionStorage.setItem('sg.ver', v);
-        await fetch(location.pathname, { cache: 'reload' });
-        location.reload();
-      } catch (e) { /* 断网时照常使用 */ }
-    })();
-  </script>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22 width=%2234%22 height=%2234%22 aria-hidden=%22true%22%3E%3Cdefs%3E%3ClinearGradient id=%22lgA%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%2323407e%22/%3E%3Cstop offset=%22.55%22 stop-color=%22%2314264f%22/%3E%3Cstop offset=%221%22 stop-color=%22%230b1530%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22lgB%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23fff%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23cfe3ff%22/%3E%3Cstop offset=%221%22 stop-color=%22%236fa8ff%22/%3E%3C/linearGradient%3E%3CradialGradient id=%22lgC%22 cx=%22.3%22 cy=%22.1%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%239cc4ff%22 stop-opacity=%22.55%22/%3E%3Cstop offset=%221%22 stop-color=%22%239cc4ff%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect x=%221%22 y=%221%22 width=%2238%22 height=%2238%22 rx=%2211.5%22 fill=%22url%28%23lgA%29%22/%3E%3Crect x=%221%22 y=%221%22 width=%2238%22 height=%2238%22 rx=%2211.5%22 fill=%22url%28%23lgC%29%22/%3E%3Crect x=%221.5%22 y=%221.5%22 width=%2237%22 height=%2237%22 rx=%2211%22 fill=%22none%22 stroke=%22%23fff%22 stroke-opacity=%22.22%22/%3E%3Cpath d=%22M10.5 14.5v11M29.5 14.5v11M20 20v11%22 stroke=%22%239cc4ff%22 stroke-opacity=%22.5%22 stroke-width=%221.2%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M29.5 14.5L20 9l-9.5 5.5L20 20l9.5 5.5L20 31l-9.5-5.5%22 fill=%22none%22 stroke=%22url%28%23lgB%29%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="css/fonts.css?v=ab315778c34030c5">
-  <link rel="stylesheet" href="css/style.css?v=ab315778c34030c5">
-  <link rel="stylesheet" href="css/glass.css?v=ab315778c34030c5">
+<meta charset="utf-8">
+<script>/* 以前导出的图会带着图打开主页：原样转到画图页 */if(/^#open=(ai|edit|board|pen):/.test(location.hash))location.replace('app/'+location.hash)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sogeo · 立体几何，一转就明白</title>
+<meta name="description" content="Sogeo 立体几何绘图器：一键成体，虚实线自动切换，截面、外接球、翻折、动点最值都能拖着看，发一道题给 AI 就能画好。">
+<meta name="theme-color" content="#dbe7ff">
+<meta property="og:title" content="Sogeo · 立体几何，一转就明白">
+<meta property="og:description" content="立体几何绘图器：虚实线自动切换，截面、球、动点都能拖着看。">
+<meta property="og:image" content="https://sogeomath.github.io/assets/app.webp">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sogeomath.github.io/">
+<link rel="alternate" hreflang="zh-CN" href="https://sogeomath.github.io/?lang=zh">
+<link rel="alternate" hreflang="en" href="https://sogeomath.github.io/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://sogeomath.github.io/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Sogeo","alternateName":"Sogeo 立体几何绘图器","url":"https://sogeomath.github.io/app/","applicationCategory":"EducationalApplication","operatingSystem":"Any","inLanguage":"zh-CN","description":"立体几何绘图器：虚实线自动切换，截面、外接球、翻折、动点最值都能拖着看，AI 可以按题目画图。"}</script>
+<link rel="icon" href="assets/logo.svg">
+<link rel="preload" href="fonts/serif-zh.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css?v=caaddbe7">
+<script>(function(){var l=(/[?&]lang=(zh|en)/.exec(location.search)||[])[1];try{l=l||localStorage.getItem('sogeo.lang')}catch(e){}l=l||(/bot|crawl|spider|slurp/i.test(navigator.userAgent)||/^zh/i.test(navigator.language||'zh')?'zh':'en');var d=document.documentElement;d.lang=l==='en'?'en':'zh-CN';d.classList.add('js')})()</script>
 </head>
 <body>
-  <header id="topbar">
-    <div class="brand"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#23407e"/><stop offset=".55" stop-color="#14264f"/><stop offset="1" stop-color="#0b1530"/></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#cfe3ff"/><stop offset="1" stop-color="#6fa8ff"/></linearGradient><radialGradient id="lgC" cx=".3" cy=".1" r=".8"><stop offset="0" stop-color="#9cc4ff" stop-opacity=".55"/><stop offset="1" stop-color="#9cc4ff" stop-opacity="0"/></radialGradient></defs><rect x="1" y="1" width="38" height="38" rx="11.5" fill="url(#lgA)"/><rect x="1" y="1" width="38" height="38" rx="11.5" fill="url(#lgC)"/><rect x="1.5" y="1.5" width="37" height="37" rx="11" fill="none" stroke="#fff" stroke-opacity=".22"/><path d="M10.5 14.5v11M29.5 14.5v11M20 20v11" stroke="#9cc4ff" stroke-opacity=".5" stroke-width="1.2" stroke-linecap="round"/><path d="M29.5 14.5L20 9l-9.5 5.5L20 20l9.5 5.5L20 31l-9.5-5.5" fill="none" stroke="url(#lgB)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nm"><b>SOGEO</b><span>立体几何绘图器</span></span></div>
-    <div class="group">
-      <button data-act="new" title="新建：空白画板，或从题目新建">新建</button>
-      <button data-act="open" title="打开 .json 文件">打开</button>
-      <button data-act="archive" title="存进历史记录，以后在“新建 → 历史记录”里打开">存档</button>
-      <button data-act="save" title="下载成 .json 文件，可以发给别人 (Ctrl+S)">保存</button>
-      <div class="dropdown">
-        <button class="dd-toggle">导出 ▾</button>
-        <div class="dd-menu">
-          <button data-act="exportPNG">导出 PNG 图片</button>
-          <button data-act="exportSVG">导出 SVG 矢量图</button>
-          <button data-act="copyPNG">复制图片到剪贴板</button>
-          <div class="sep"></div>
-          <button data-act="exportHTML">可交互网页…</button>
-          <button data-act="exportPDF">PDF…</button>
-          <button data-act="exportTikz">TikZ（LaTeX）…</button>
-          <button data-act="exportAnim">GIF / 视频…</button>
-          <button data-act="exportMore">图片选项（透明、黑白、清晰度）…</button>
-          <div class="sep"></div>
-          <label class="dd-check"><input type="checkbox" id="chkExportHud"> 附带左上角面板的内容</label>
-          <label class="dd-check"><input type="checkbox" id="chkExportInk"> 附带画笔笔记</label>
-        </div>
-      </div>
-    </div>
-    <div class="group">
-      <button data-act="undo" title="撤销 (Ctrl+Z)">↶</button>
-      <button data-act="redo" title="重做 (Ctrl+Y)">↷</button>
-    </div>
-    <div class="group">
-      <span class="lbl">视图</span>
-      <button data-act="viewDefault" title="默认斜视图">斜视</button>
-      <button data-act="viewFront" title="正视图（从 x 轴正方向看）">正</button>
-      <button data-act="viewSide" title="侧视图（从 y 轴正方向看）">侧</button>
-      <button data-act="viewTop" title="俯视图">俯</button>
-      <button data-act="viewOblique" id="btnOblique" title="斜二测画法（教材标准画法）">斜二测</button>
-      <button data-act="fit" title="适应窗口 (F)">适应</button>
-    </div>
-    <div class="group">
-      <div class="dropdown">
-        <button class="dd-toggle">显示 ▾</button>
-        <div class="dd-menu checks" id="viewChecks"></div>
-      </div>
-      <button data-act="toggleLabels" id="btnLabels" title="一键显示 / 隐藏所有点的标签 (L)">Aa 标签</button>
-    </div>
-    <div class="spacer"></div>
-    <div class="group">
-      <button data-act="board" title="黑板模式：全屏、深色板面，适合大屏讲课">⛶ 黑板</button>
-      <button data-act="ai" class="accent" title="AI 辅助作图">✦ AI 辅助</button>
-      <button data-act="togglePanel" id="btnPanel" title="显示 / 收起右侧面板">☰ 面板</button>
-    </div>
-    <div class="group tail">
-      <button data-act="settings" title="设置">⚙ 设置</button>
-      <button data-act="help" title="使用说明"><span class="q">?</span></button>
-    </div>
-  </header>
+<a class="skip" href="#main" data-i="skip">跳到正文</a>
 
-  <div id="main">
-    <nav id="toolbar"></nav>
-    <div id="flyout" class="hidden"></div>
-
-    <section id="stage">
-      <div id="toolopts"></div>
-      <canvas id="cv"></canvas>
-      <div id="quickbar" class="hidden"></div>
-      <div id="joystick" class="hidden"></div>
-      <div id="status"></div>
-      <div id="hud" class="hidden"></div>
-      <div id="viewctl"></div>
-      <button id="aimbtn" data-act="fit" title="对准：把所有内容放到屏幕中间 (F)" aria-label="对准"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg></button>
-      <div id="zoomctl">
-        <button data-act="zoomIn" title="放大">＋</button>
-        <button data-act="zoomOut" title="缩小">－</button>
-      </div>
-    </section>
-
-    <aside id="side">
-      <div class="tabs">
-        <button data-tab="props" class="active">属性</button>
-        <button data-tab="objects">对象</button>
-        <button data-tab="measures">度量</button>
-        <button data-tab="problem">题目</button>
-        <button data-tab="controls">控制</button>
-        <button data-tab="ai">AI 助手</button>
-        <button class="side-close" data-act="togglePanel" title="收起面板">✕</button>
-      </div>
-      <div class="tabpanes">
-        <div class="pane active" id="pane-props"></div>
-        <div class="pane" id="pane-objects"></div>
-        <div class="pane" id="pane-measures"></div>
-        <div class="pane" id="pane-problem"></div>
-        <div class="pane" id="pane-controls"></div>
-        <div class="pane" id="pane-ai"></div>
-      </div>
-    </aside>
+<header class="nav" id="nav">
+  <div class="nav-in">
+    <a class="brand" href="#top" aria-label="Sogeo"><img src="assets/logo.svg" alt="" width="34" height="34"><span>Sogeo</span></a>
+    <nav id="menu" aria-label="主导航" data-ia="navLabel">
+      <a href="#pen" data-i="navP">AI 笔</a>
+      <a href="#story" data-i="nav1">怎么画</a>
+      <a href="#live" data-i="nav2">真图试玩</a>
+      <a href="#features" data-i="nav3">全部功能</a>
+      <a href="#class" data-i="nav4">讲课</a>
+      <a href="#ai" data-i="nav5">接入 AI</a>
+    </nav>
+    <div class="nav-end">
+      <div class="lang" role="group" aria-label="Language"><button data-lang="zh" lang="zh-CN">中文</button><button data-lang="en" lang="en">EN</button></div>
+      <a class="btn small" href="app/" data-i="enter">立即进入</a>
+      <button class="burger" aria-expanded="false" aria-controls="menu" aria-label="菜单" data-ia="menu"><i></i><i></i></button>
+    </div>
   </div>
+</header>
 
-  <div id="modal" class="hidden"><div class="modal-box"></div></div>
-  <div id="toast"></div>
-  <input type="file" id="fileInput" accept=".json,application/json" class="hidden">
+<main id="main">
+<section class="hero" id="top">
+  <div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="hero-in">
+    <div class="hero-t">
+      <h1 data-i="h1"><span>立体几何，</span><span>一转就明白。</span></h1>
+      <p class="lead" data-i="lead">Sogeo 是给数学课用的立体几何绘图器。画一个底面，拉起来就是立体；转到哪个角度，虚线实线都自动画对。</p>
+      <div class="cta"><a class="btn big" href="app/" data-i="enter">立即进入</a><span class="fine" data-i="fine">不用注册，打开就能画</span></div>
+    </div>
+    <div class="hero-g">
+      <canvas id="hero" tabindex="0" role="img" aria-label="可以拖动旋转的正方体，一个平面正在截它" data-ia="heroAlt"></canvas>
+      <div class="knob">
+        <label for="cut" data-i="cut">移动截面</label>
+        <input type="range" id="cut" min="0" max="1000" value="560">
+        <output id="read" for="cut"></output>
+      </div>
+    </div>
+    <div class="duo">
+      <h2 data-i="dT">不想自己画？<br>交给 AI</h2>
+      <article>
+        <h3 data-i="w2t">交给你的 Agent</h3>
+        <p data-i="d2p">复制一段提示词，连同题目一起发给它，它装好作图技能就开始画。</p>
+        <button class="btn copy"><span data-i="copy">复制提示词</span></button>
+      </article>
+      <article>
+        <h3 data-i="w1t">填上自己的 API</h3>
+        <p data-i="d1p">贴上题目或截图，它画好整张图。支持 DeepSeek、MiniMax、千问、OpenAI。</p>
+        <a class="btn ghost" href="app/" data-i="w1b">去设置</a>
+      </article>
+    </div>
+  </div>
+</section>
 
-  <!-- 核心（无 DOM 依赖） -->
-  <script src="js/core/vec.js?v=ab315778c34030c5"></script>
-  <script src="js/core/exact.js?v=ab315778c34030c5"></script>
-  <script src="js/core/style.js?v=ab315778c34030c5"></script>
-  <script src="js/core/scene.js?v=ab315778c34030c5"></script>
-  <script src="js/core/solids.js?v=ab315778c34030c5"></script>
-  <script src="js/core/measure.js?v=ab315778c34030c5"></script>
-  <script src="js/core/commands.js?v=ab315778c34030c5"></script>
-  <script src="js/core/textvars.js?v=ab315778c34030c5"></script>
-  <script src="js/core/shapes.js?v=ab315778c34030c5"></script>
-  <!-- 渲染 -->
-  <script src="js/render/camera.js?v=ab315778c34030c5"></script>
-  <script src="js/render/renderer.js?v=ab315778c34030c5"></script>
-  <script src="js/render/backend.js?v=ab315778c34030c5"></script>
-  <!-- 界面 -->
-  <script src="js/lib/marked.min.js?v=ab315778c34030c5"></script>
-  <script src="js/lib/purify.min.js?v=ab315778c34030c5"></script>
-  <script src="js/core/figs.js?v=ab315778c34030c5"></script>
-  <script src="js/core/flat.js?v=ab315778c34030c5"></script>
-  <script src="js/core/params.js?v=ab315778c34030c5"></script>
-  <script src="js/ui/dom.js?v=ab315778c34030c5"></script>
-  <script src="js/ui/select.js?v=ab315778c34030c5"></script>
-  <script src="js/ui/md.js?v=ab315778c34030c5"></script>
-  <script src="js/ui/app.js?v=ab315778c34030c5"></script>
-  <script src="js/ui/tools.js?v=ab315778c34030c5"></script>
-  <script src="js/ui/toolprefs.js?v=ab315778c34030c5"></script>
-  <script src="js/ui/interact.js?v=ab315778c34030c5"></script>
-  <script src="js/ui/quick.js?v=ab315778c34030c5"></script>
-  <script src="js/ui/panels.js?v=ab315778c34030c5"></script>
-  <script src="js/ui/textui.js?v=ab315778c34030c5"></script>
-  <script src="js/ui/joystick.js?v=ab315778c34030c5"></script>
-  <script src="js/ui/viewctl.js?v=ab315778c34030c5"></script>
-  <script src="js/ai/prompt.js?v=ab315778c34030c5"></script>
-  <script src="js/ai/client.js?v=ab315778c34030c5"></script>
-  <script src="js/ai/keys.js?v=ab315778c34030c5"></script>
-  <script src="js/ai/vault.js?v=ab315778c34030c5"></script>
-  <script src="js/ai/problem.js?v=ab315778c34030c5"></script>
-  <script src="js/ui/actions.js?v=ab315778c34030c5"></script>
-  <script src="js/ui/controls.js?v=ab315778c34030c5"></script>
-  <script src="js/ui/hud.js?v=ab315778c34030c5"></script>
-  <script src="js/ui/models.js?v=ab315778c34030c5"></script>
-  <script src="js/ui/ai-panel.js?v=ab315778c34030c5"></script>
-  <script src="js/ui/archive.js?v=ab315778c34030c5"></script>
-  <script src="js/ui/problem-ui.js?v=ab315778c34030c5"></script>
-  <script src="js/ui/board.js?v=ab315778c34030c5"></script>
-  <script src="js/ui/ink-ai.js?v=ab315778c34030c5"></script>
-  <script src="js/ui/ink.js?v=ab315778c34030c5"></script>
-  <script src="js/ui/export.js?v=ab315778c34030c5"></script>
-  <script src="js/ui/export-html.js?v=ab315778c34030c5"></script>
-  <script src="js/ui/motion.js?v=ab315778c34030c5"></script>
-  <script src="js/ui/undostore.js?v=ab315778c34030c5"></script>
-  <script src="js/ui/main.js?v=ab315778c34030c5"></script>
+<section class="pen" id="pen">
+  <div class="wrap">
+    <div class="head"><h2 data-i="pT">用手写下来，<br>它就画出来</h2><p data-i="pP">这支叫 AI 笔。想画什么，直接在图上写；写完点“合成图形”，它认出你的字，照着画好。</p></div>
+    <div class="pen-in">
+      <div class="tabs up" role="tablist" aria-label="AI 笔示例" data-ia="penTabs">
+        <button role="tab" aria-selected="true" data-pen="a"><b data-i="p1t">写一句要求</b><span data-i="p1p">“取 BB₁ 中点 E，作截面 ACE”，写在旁边就行。</span></button>
+        <button role="tab" aria-selected="false" data-pen="b"><b data-i="p2t">随手画一道线</b><span data-i="p2p">歪一点没关系。它看得出你要的是高，垂足和直角都给你标准。</span></button>
+        <button role="tab" aria-selected="false" data-pen="c"><b data-i="p3t">抄下一道题</b><span data-i="p3p">把题目写在空白处，它在旁边画出整张新图，原来的图不动。</span></button>
+      </div>
+      <div class="swipe" id="swipe">
+        <img class="after" src="assets/pen/a2.webp" alt="AI 笔画好之后" data-ia="penAfter" width="1700" height="978" loading="lazy">
+        <img class="before" src="assets/pen/a1.webp" alt="手写的要求" data-ia="penBefore" width="1700" height="978" loading="lazy">
+        <span class="tag l" data-i="tagL">你写的</span><span class="tag r" data-i="tagR">它画的</span>
+        <i class="bar" aria-hidden="true"></i><input type="range" id="wipe" min="0" max="100" value="100" aria-label="左右拖动，对比手写和画好的图" data-ia="wipe">
+      </div>
+    </div>
+    <ul class="notes" data-i="pN"><li><b>认错了能改</b>它把认出的字写给你看，改几个字就重新画。</li><li><b>不满意就撤销</b>一步退回，字迹还在。</li><li><b>圈出来重做</b>只圈一部分字，就只做那一部分。</li></ul>
+  </div>
+</section>
+
+<section class="story" id="story">
+  <div class="wrap head"><h2 data-i="sT">先看它怎么动</h2><p data-i="sP">往下滚，图会跟着变。下面每一步，在 Sogeo 里都是点一两下的事。</p></div>
+  <div class="story-in wrap">
+    <div class="pin"><canvas id="story-c" aria-hidden="true"></canvas><p class="cap" id="cap"></p></div>
+    <div class="steps">
+      <article><h3 data-i="s1t">从底面长出来</h3><p data-i="s1p">画好底面，拉伸成柱，收一收变成棱台，再收到一点就是棱锥。立体的某个面、截面，也能接着往外长。</p></article>
+      <article><h3 data-i="s2t">转到哪，虚线跟到哪</h3><p data-i="s2p">被挡住的棱自动画成虚线，转过来又变回实线。不用再想哪条该断、哪条该连。</p></article>
+      <article><h3 data-i="s3t">截面，取下来看</h3><p data-i="s3p">点三个点就有截面。还能把它单独取出来，正对着你摆平，原图一变它也跟着变。</p></article>
+      <article><h3 data-i="s4t">三种球，一键生成</h3><p data-i="s4p">内切球碰到面，棱切球碰到棱，外接球过顶点。半径直接写成 √3 这样的精确值。</p></article>
+      <article><h3 data-i="s5t">最值，拖出来给人看</h3><p data-i="s5p">M 一动，线段的长短马上画成曲线。最低点在哪、为什么在那，一眼就看明白。</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="live" id="live">
+  <div class="wrap head"><h2 data-i="lT">这不是截图，动手转转看</h2><p data-i="lP">下面三张图都是 Sogeo 导出的网页，一张图就是一个文件，发给学生双击就能打开。</p></div>
+  <div class="wrap">
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-demo="sphere" data-i="d1">球面与四棱锥的交线</button>
+      <button role="tab" aria-selected="false" data-demo="frustum" data-i="d2">圆台里的四个球</button>
+      <button role="tab" aria-selected="false" data-demo="moving-point" data-i="d3">动点与最小值</button>
+    </div>
+    <div class="frame" id="frame"><button class="play" id="play"><picture><source media="(max-width: 900px)" srcset="assets/demo-sphere-m.webp"><img src="assets/demo-sphere.webp" alt="" width="1366" height="820" loading="lazy"></picture><span><b data-i="play">点这里，开始转</b></span></button></div>
+    <p class="under"><span id="demo-p"></span> <a id="demo-open" href="demos/sphere.html" target="_blank" rel="noopener" data-i="openTab">单独打开</a></p>
+  </div>
+</section>
+
+<section class="gallery" aria-label="作品" data-ia="galLabel">
+  <div class="wrap head"><h2 data-i="gT">都是它画的</h2></div>
+  <div class="strip" id="strip" tabindex="0">
+    <figure><img src="assets/gallery/octa.webp" alt="" loading="lazy"><figcaption data-i="g1">正八面体与内切球</figcaption></figure>
+    <figure><img src="assets/gallery/cone.webp" alt="" loading="lazy"><figcaption data-i="g2">斜着切圆锥，得到椭圆</figcaption></figure>
+    <figure class="w"><img src="assets/gallery/pyramid.webp" alt="" loading="lazy"><figcaption data-i="g3">球面在棱锥各面上留下的弧</figcaption></figure>
+    <figure class="w"><img src="assets/gallery/saddle.webp" alt="" loading="lazy"><figcaption data-i="g4">写一个公式，就是一张马鞍面</figcaption></figure>
+    <figure><img src="assets/gallery/tetra.webp" alt="" loading="lazy"><figcaption data-i="g5">正四面体与外接球</figcaption></figure>
+    <figure class="w"><img src="assets/gallery/torus.webp" alt="" loading="lazy"><figcaption data-i="g6">圆环面</figcaption></figure>
+    <figure><img src="assets/gallery/prism.webp" alt="" loading="lazy"><figcaption data-i="g7">三棱柱的截面</figcaption></figure>
+    <figure class="w"><img src="assets/gallery/frustum.webp" alt="" loading="lazy"><figcaption data-i="g8">两两相切的四个球</figcaption></figure>
+  </div>
+</section>
+
+<section class="features" id="features">
+  <div class="wrap">
+    <div class="head"><h2 data-i="fT">从动笔画，到讲完一道题</h2><p data-i="fP">左边选工具，中间画，右边看数据。画完直接上大屏讲，讲完导出。</p></div>
+    <div class="shot tilt"><img src="assets/app.webp" alt="Sogeo 的界面：正方体、内切球与取出的截面" data-ia="appAlt" width="1440" height="880" loading="lazy"></div>
+    <div class="dir">
+      <section><h3 data-i="c1">画图</h3><dl data-i="c1l">
+        <div><dt>常用立体一键生成</dt><dd>正方体、棱柱、棱锥、棱台、圆柱、圆锥、圆台、球，还有鳖臑和堑堵，尺寸随时能改。</dd></div>
+        <div><dt>任意底面都能长</dt><dd>平面图形、圆、立体的面、截面，都能拉伸成柱、收成锥、生成台。</dd></div>
+        <div><dt>自动对准</dt><dd>靠近中点、三等分点、棱和别的点时，会准确停上去。</dd></div>
+        <div><dt>曲线和曲面</dt><dd>写公式画空间曲线、曲面，也能旋转成体，做斜柱、斜锥。</dd></div>
+        <div><dt>斜二测</dt><dd>点一下，换成课本里的画法。</dd></div></dl></section>
+      <section><h3 data-i="c2">截面与变换</h3><dl data-i="c2l">
+        <div><dt>截面</dt><dd>点三个点就能截，多面体、圆锥、球都行。</dd></div>
+        <div><dt>取出截面图</dt><dd>把这个面上的线、点、圆画成正对着你的平面图，还能标出圆的半径。</dd></div>
+        <div><dt>切开</dt><dd>切掉一角，只留一块，想换另一块再点一下。</dd></div>
+        <div><dt>翻折</dt><dd>选好折痕，拖着看它一点点折起来。</dd></div>
+        <div><dt>球</dt><dd>外接球、内切球、棱切球，以及球面和每个面的交线、交线总长。</dd></div></dl></section>
+      <section><h3 data-i="c3">度量与动点</h3><dl data-i="c3l">
+        <div><dt>精确值</dt><dd>长度、距离、面积、体积，直接给出 √6/3 这样的结果。</dd></div>
+        <div><dt>各种角</dt><dd>异面直线所成角、线面角、二面角，选两样东西就能量。</dd></div>
+        <div><dt>反过来改图</dt><dd>把二面角改成 50°，图形自己调整到位。</dd></div>
+        <div><dt>动点和轨迹</dt><dd>点可以拖、可以自动来回走，还能画出走过的路线。</dd></div>
+        <div><dt>参数联动</dt><dd>棱长填 x，半径填 x/2，拖动 x，它们一起变。</dd></div></dl></section>
+      <section><h3 data-i="c4">讲课</h3><dl data-i="c4l">
+        <div><dt>黑板模式</dt><dd>全屏的深绿板面，线条和颜色自动换成看得清的。</dd></div>
+        <div><dt>画笔</dt><dd>直接在图上写，字迹可以跟着图形一起转。</dd></div>
+        <div><dt>几张图放一起</dt><dd>各转各的，互不影响。</dd></div>
+        <div><dt>滑动条和按钮</dt><dd>做成自己的演示面板，放在画面左上角。</dd></div>
+        <div><dt>文字</dt><dd>写在哪都行，里面的数值会跟着图变。</dd></div></dl></section>
+      <section><h3 data-i="c5">导出</h3><dl data-i="c5l">
+        <div><dt>可交互网页</dt><dd>一个文件，没网也能打开，能转能拖。</dd></div>
+        <div><dt>图片</dt><dd>PNG、SVG、PDF，可以透明底、黑白，也可以只导出选中的。</dd></div>
+        <div><dt>TikZ</dt><dd>贴进 LaTeX 就能编译。</dd></div>
+        <div><dt>GIF 和视频</dt><dd>录下转动、滑动条变化，或者你自己的操作。</dd></div>
+        <div><dt>存档</dt><dd>每张图起个名字，下次接着画。</dd></div></dl></section>
+      <section><h3>AI</h3><dl data-i="c6l">
+        <div><dt>从题目新建</dt><dd>粘贴文字或截图，自动认题、画图，并做好这道题的演示按钮。</dd></div>
+        <div><dt>辅助作图</dt><dd>“过 BD 作与底面成 60° 的平面”，说一句就画上去。</dd></div>
+        <div><dt>聊题目</dt><dd>对着当前的图问思路、查步骤。</dd></div>
+        <div><dt>AI 笔</dt><dd>在图上手写要求、画草图、抄题目，它都能照着画。</dd></div>
+        <div><dt>算两遍</dt><dd>最值由 AI 和程序各算一次，对不上会告诉你。</dd></div></dl></section>
+    </div>
+  </div>
+</section>
+
+<section class="class" id="class">
+  <div class="wrap class-in">
+    <div class="class-t"><h2 data-i="bT">上课时，<br>它就是黑板</h2><p data-i="bP">点一下进入黑板模式，用笔或手指直接写。讲到一半想换个角度，图转过去，板书还在。</p><p data-i="bP2">讲完一题，把画面往上推，接着讲下一题。两道题的图各转各的。</p><a class="btn big light" href="app/" data-i="enter">立即进入</a></div>
+    <div class="class-g"><img class="board" src="assets/board.webp" alt="黑板模式：正方体与手写的推导" data-ia="boardAlt" width="1440" height="810" loading="lazy"><img class="phone" src="assets/phone.webp" alt="手机上打开导出的图" data-ia="phoneAlt" width="390" height="800" loading="lazy"></div>
+  </div>
+</section>
+
+<section class="ai" id="ai">
+  <div class="wrap">
+    <div class="head"><h2 data-i="aT">接入 AI，两种方式</h2><p data-i="aP">自己有 API，就填进 Sogeo 里用。平时用 Agent，就把作图技能交给它。</p></div>
+    <div class="ways">
+      <article class="way api">
+        <h3 data-i="w1t">填上自己的 API</h3>
+        <p data-i="w1p">在 Sogeo 里点“设置”，添加密钥，就能从题目新建、辅助作图、用 AI 笔。可以加好几个，随时切换模型。</p>
+        <ul class="brands"><li>DeepSeek</li><li>MiniMax</li><li data-i="qw">千问 AI 平台</li><li>OpenAI</li><li data-i="compat">其他兼容 OpenAI 的接口</li></ul>
+        <p class="fine" data-i="w1f">密钥只存在你自己的设备上，直接发给对应的接口，不经过我们。费用由接口方收取。</p>
+        <a class="btn" href="app/" data-i="w1b">去设置</a>
+      </article>
+      <article class="way agent">
+        <h3 data-i="w2t">交给你的 Agent</h3>
+        <p data-i="w2p">把下面这段话发给它。可以连题目或图片一起发，它装好 Sogeo 作图技能就直接画；没发题目，它会问你想画什么。做好的图能转、能拖。</p>
+        <div class="prompt"><pre id="prompt" tabindex="0"></pre></div>
+        <div class="row"><button class="btn copy"><span data-i="copy">复制提示词</span></button><a class="link" href="skill/" data-i="skill">查看技能下载页</a></div>
+        <p class="fine" data-i="w2f">Agent 要能上网、能运行程序。画图用的是它自己的模型，不用另外填 API。</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="faq">
+  <div class="wrap faq-in">
+    <h2 data-i="qT">你可能想问</h2>
+    <div data-i="qs">
+      <details><summary>不用 AI 能画吗？</summary><p>能。所有画图、度量、讲课、导出的功能都不需要 AI，也不需要密钥。</p></details>
+      <details><summary>画的图存在哪里？</summary><p>存在你自己的设备上。想换设备或发给别人，就“保存”成文件，或导出成可交互网页。</p></details>
+      <details><summary>手机和平板能用吗？</summary><p>能。单指转图，双指缩放，平板上可以用触控笔写字。</p></details>
+      <details><summary>导出的图能放进课件吗？</summary><p>能。SVG 和 PNG 可以插进 Word 和 PPT，TikZ 可以用在 LaTeX 里，网页可以直接在教室电脑上打开。</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="last">
+  <canvas id="coda" aria-hidden="true"></canvas>
+  <div class="wrap"><h2 data-i="eT">下一道题，转给他们看。</h2><a class="btn big light" href="app/" data-i="enter">立即进入</a></div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap map">
+    <div class="about"><a class="brand" href="#top"><img src="assets/logo.svg" alt="" width="34" height="34"><span>Sogeo</span></a><p data-i="ftP">把立体几何画出来，转起来。</p></div>
+    <nav aria-label="网站地图" data-ia="mapLabel">
+      <div><h4 data-i="m1">产品</h4><a href="app/" data-i="enter">立即进入</a><a href="#story" data-i="nav1">怎么画</a><a href="#features" data-i="nav3">全部功能</a><a href="#class" data-i="nav4">讲课</a></div>
+      <div><h4 data-i="m2">示例</h4><a href="demos/sphere.html" data-i="d1">球面与四棱锥的交线</a><a href="demos/frustum.html" data-i="d2">圆台里的四个球</a><a href="demos/moving-point.html" data-i="d3">动点与最小值</a></div>
+      <div><h4>AI</h4><a href="#pen" data-i="navP">AI 笔</a><a href="#ai" data-i="m3a">接入方式</a><a href="skill/" data-i="m3b">Agent 作图技能</a><a href="skill/sogeo-solid-geometry.zip" data-i="m3c">下载技能包</a></div>
+    </nav>
+  </div>
+  <div class="wrap base"><span>© 2027 Sogeo</span><div class="lang" role="group" aria-label="Language"><button data-lang="zh" lang="zh-CN">中文</button><button data-lang="en" lang="en">EN</button></div></div>
+</footer>
+<script src="js/geo.js?v=caaddbe7"></script>
+<script src="js/text.js?v=caaddbe7"></script>
+<script src="js/site.js?v=caaddbe7"></script>
 </body>
 </html>

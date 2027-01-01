@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sogeo 立体几何作图技能（给 AI Agent 用）</title>
-<meta name="description" content="给 AI Agent 用的立体几何作图技能：下载 https://sogeomath.github.io/skill/sogeo-solid-geometry.zip ，解压后先读 SKILL.md，按它画图、改图、讲题，成品是可以转动、拖动的 HTML。">
+<meta name="description" content="给 AI Agent 用的立体几何作图技能：下载 https://sogeomath.github.io/skill/sogeo-solid-geometry.zip ，解压后先读 SKILL.md，按它画图、改图，成品是可以转动、拖动的 HTML。">
 <style>
   :root { --fg: #17233c; --muted: #52627c; --accent: #1f5fe0; --line: #d8e1ef; }
   * { box-sizing: border-box; }
@@ -17,7 +17,7 @@
   section { background: rgba(255, 255, 255, .82); border: 1px solid var(--line); border-radius: 18px; padding: 18px 22px; margin-top: 20px; }
   h2 { font-size: 19px; margin: 0 0 8px; }
   p, ol, ul { margin: 0 0 8px; } ol, ul { padding-left: 1.4em; }
-  .say { background: #eef3fc; border-radius: 12px; padding: 12px 14px; margin: 8px 0 10px; overflow-wrap: anywhere; }
+  .say { white-space: pre-line; background: #eef3fc; border-radius: 12px; padding: 12px 14px; margin: 8px 0 10px; overflow-wrap: anywhere; }
   button { border: 1px solid var(--accent); color: var(--accent); background: #fff; border-radius: 999px; padding: 6px 18px; font-size: 14px; cursor: pointer; }
   code { background: #eef3fc; border-radius: 6px; padding: 1px 6px; overflow-wrap: anywhere; }
   a { color: var(--accent); } .note { color: var(--muted); font-size: 14px; }
@@ -25,17 +25,19 @@
 </head>
 <body>
 <main>
-  <div class="logo">SOGEO</div>
+  <div class="logo"><a href="../" style="color:inherit;text-decoration:none">SOGEO</a></div>
   <h1>立体几何作图技能</h1>
-  <p class="sub">让你的 AI Agent 会画立体几何：发一道题或一张图片，它就给你一个能转动、能拖动的网页图，还能改图、讲题。</p>
+  <p class="sub">让你的 AI Agent 会画立体几何：发一道题或一张图片，它就给你一张能转动、能拖动的图，也能改已有的图。</p>
   <a class="dl" href="sogeo-solid-geometry.zip" download>下载技能（约 0.7 MB）</a>
 
   <section>
     <h2>怎么用</h2>
-    <p>把下面这句话发给你的 Agent，再附上题目：</p>
-    <div class="say" id="say">请打开 https://sogeomath.github.io/skill/ ，下载上面的立体几何作图技能，解压后先读 SKILL.md，照着它帮我画这道题。</div>
-    <button id="copy">复制这句话</button>
-    <p class="note" style="margin-top:10px">Agent 要能上网、能运行程序。只会聊天的 AI 用不了，可以直接用<a href="https://sogeomath.github.io/">网页版</a>。经常用的话，把压缩包装进 Agent 的技能里，就不用每次下载。</p>
+    <p>把下面这段话发给你的 Agent，可以连题目或图片一起发：</p>
+    <div class="say" id="say">请下载并安装这个技能：https://sogeomath.github.io/skill/sogeo-solid-geometry.zip
+解压后先读完 SKILL.md，照着它做。
+我要是已经发了题目、图片或文件，装好就直接开始，不用再问；什么都没发，再问我想画新题，还是改图。</div>
+    <button id="copy">复制这段话</button>
+    <p class="note" style="margin-top:10px">Agent 要能上网、能运行程序。只会聊天的 AI 用不了，可以直接用 <a href="../app/">Sogeo</a>。经常用的话，把压缩包装进 Agent 的技能里，就不用每次下载。</p>
   </section>
 
   <section>
@@ -44,7 +46,7 @@
       <li>下载 <a href="https://sogeomath.github.io/skill/sogeo-solid-geometry.zip">https://sogeomath.github.io/skill/sogeo-solid-geometry.zip</a> 并解压，得到文件夹 <code>sogeo-solid-geometry</code>。</li>
       <li>先完整读一遍里面的 <code>SKILL.md</code>，再按它的流程做；写作图指令之前要读 <code>references/commands.md</code>。</li>
       <li>用 <code>scripts/sogeo.js</code> 生成和检查（需要 Node 和 Playwright；没有时看 <code>SKILL.md</code> 的“环境”一节）。</li>
-      <li>把生成的 HTML 文件交给用户。</li>
+      <li>能发布成公网链接就直接发网址，不能就发 HTML 文件，并提醒用户用浏览器打开。</li>
     </ol>
   </section>
 
@@ -54,14 +56,13 @@
       <li>认题目的文字、截图、手写，画出图和解题用的辅助线</li>
       <li>有动点、求最值的题，做成能拖的滑动条和演示按钮，最值由程序另算一遍核对</li>
       <li>修改已有的图（导出的网页或 .json），只改你说的地方</li>
-      <li>结合图讲题、检查解题步骤</li>
     </ul>
     <p class="note">下载的程序都在压缩包里，生成图不需要联网，也不需要密钥。</p>
   </section>
 </main>
 <script>
   document.getElementById('copy').onclick = function () {
-    var b = this, t = document.getElementById('say').textContent, back = function () { setTimeout(function () { b.textContent = '复制这句话'; }, 1600); };
+    var b = this, t = document.getElementById('say').textContent, back = function () { setTimeout(function () { b.textContent = '复制这段话'; }, 1600); };
     navigator.clipboard.writeText(t).then(function () { b.textContent = '已复制 ✓'; back(); }, function () { b.textContent = '请手动复制'; back(); });
   };
 </script>

@@ -1,36 +1,44 @@
 ---
 name: sogeo-solid-geometry
-description: 把立体几何（或平面几何）题目、图片、手写草图变成可以转动、拖动的交互式 HTML 图，也能修改已有的图、讲解题目。用户发来几何题的文字或截图，要求画图、作辅助线、作截面、标角度、做动点演示、求最值演示，要修改之前的图（.html 或 .json），或围绕图和题目提问时使用。Turn solid-geometry problems (text or photos) into an interactive, draggable HTML figure; edit an existing figure; explain the problem.
+description: 把立体几何（或平面几何）题目、图片、手写草图变成可以转动、拖动的交互式 HTML 图，也能修改已有的图。用户发来几何题的文字或截图，要求画图、作辅助线、作截面、标角度、做动点演示、最值演示，或要修改之前的图（.html 或 .json）时使用。只用来画图，不用来单纯讲题、答疑。Turn solid-geometry problems (text or photos) into an interactive, draggable HTML figure, or edit an existing figure. Drawing only, not for text-only explanations.
 ---
 
 # Sogeo 立体几何作图
 
-你在这里承担的是 Sogeo 立体几何绘图器（https://sogeomath.github.io/ ）里那个 AI 的工作：认题、画图、改图、讲题。最后交给用户的是**一个 HTML 文件**：双击就能打开，没网也能用，能转图、拖动点和滑动条、按按钮演示；右上角的“黑板 / 批注 / AI 辅助 / 编辑”会带着图跳到网站继续用。
+你在这里承担的是 Sogeo 立体几何绘图器（https://sogeomath.github.io/ ）里那个 AI 的工作：认题、画图、改图。成品是**一个 HTML 网页**：能转图、拖动点和滑动条、按按钮演示，没网也能用；右上角的“黑板 / 批注 / AI 辅助 / 编辑”会带着图跳到网站继续用。
+
+**每次都要交出一张图**，不能只回一段文字。用户只是提问、不需要图时，不归本技能管，按你平时的方式回答。
 
 你只负责写“作图指令”（JSON），画图、算坐标、虚实线、核实最值、导出网页都由本技能自带的程序完成。**不要自己手写 HTML、SVG、three.js 去画图。**
 
-## 第一步：自己判断用户要什么
+## 刚装好时
 
-直接从用户的话里判断，**不要问用户“要画图还是聊天”，也不用让用户确认**。
+安装只是顺手的事，用户要的是图。
+
+- 用户已经发了题目、图片或文件：**直接开始画或改，不要再问，也不要先画例子试运行**，不用汇报安装过程。
+- 用户什么都没发：只问一句，想画新题，还是改已有的图。
+- 你支持安装技能，就把整个 `sogeo-solid-geometry` 文件夹放进技能目录，以后直接用；不支持就放在工作目录里照着做。
+
+## 第一步：自己判断是画新图还是改图
+
+直接从用户的话里判断，**不用让用户确认**。
 
 | 用户的意思 | 例子 | 做什么 |
 |---|---|---|
 | **画新图** | 发来一道题或题目图片（没说别的也算）；“画一个正四棱锥” | 走“画新图” |
 | **改图** | “把 AM 连上”“C 的标签挡住了”“高改成 3”“这里画错了”“再加个滑动条”；发来 .json / .html 并提要求；“上次那张图……” | 走“改图” |
-| **对话** | “为什么 AE⊥平面 PCD？”“最小值怎么求？”“我这步对吗？”“这个图能看出什么？” | 走“对话”，不动图 |
-| **又问又改** | “这个角怎么找？帮我标出来” | 先改图，再在回复里讲 |
 
 拿不准时这样定：
-- 手里有图，用户的话里是要图上**出现、消失、变成**什么 → 改图；是要**知道**什么 → 对话。
 - 手里有图，用户又发来一道**不同的题** → 画新图，旧图留着不动。是同一道题的下一问 → 改图（在原图上加）。
-- 只有文件没有话 → 先 `describe`，说明图里有什么，再等用户说要怎么改。
+- 用户边问边要图（“这个角怎么找？帮我标出来”）→ 改图，把它标出来，回复里用一两句话说明。
+- 只有文件没有话 → 先 `describe`，说明图里有什么，再问要怎么改。
 
 ## 画新图
 
 1. **认题。** 按 [references/recognize.md](references/recognize.md) 把题目整理成 `info`。图片你直接看；你看不了图片时，用手头的文字识别工具，还不行就请用户把题目打成文字。手写的要求、草图见 [references/handwriting.md](references/handwriting.md)。整理好就继续做，不用给用户确认；只有关键数据真的看不清、猜错就全错时才问，而且只问那一处。
 2. **自己先解一遍。** 算出各点坐标、题目答案、最值和取到的位置。后面要拿它和程序的结果对。
 3. **写 `spec.json`。** 格式见下面；指令全在 [references/commands.md](references/commands.md)，题目面板（滑动条、演示按钮、最值）见 [references/problem-panel.md](references/problem-panel.md)。这两份**必须先读**，不要凭印象写指令名。
-4. **生成。** `node scripts/sogeo.js make spec.json -o 图.html --image 题目.png`（有题目图片才加 `--image`，图片会显示在网页的“题目”里）。
+4. **生成。** `node scripts/sogeo.js make spec.json -o 图.html --image 题目.png`（有题目图片才加 `--image`，图片会显示在网页的“题目”里；最好不超过 3 张，超过 3 张跳到网站时照片带不过去）。
 5. **检查、看图、改到对。** 见“检查”。
 6. **交给用户。** 见“交付”。
 
@@ -42,10 +50,6 @@ description: 把立体几何（或平面几何）题目、图片、手写草图�
 2. `node scripts/sogeo.js describe 旧图.html`：输出图里所有的点、线、面、控件，并截一张图。**先看清楚再动手。**
 3. 写一个只含**这次改动**的 spec（加线就一条 `segment`，改高就一条 `setParam`）。
 4. `node scripts/sogeo.js edit 旧图.html spec.json -o 新图.html`，再检查、看图。
-
-## 对话
-
-按 [references/chat.md](references/chat.md) 直接用中文回答，不生成文件。手里有图就先 `describe`，用图里的真实数值回答，不要凭记忆。讲的时候如果在图上加一条线能明显更清楚，可以顺手改好图一起给。
 
 ## spec.json 的格式
 
@@ -77,7 +81,7 @@ description: 把立体几何（或平面几何）题目、图片、手写草图�
    - `✗ 没有画成`：按提示改 `spec.json` 里出错的那条，重新运行。报错会说第几条、为什么，找不到立体时还会列出现有的立体。
    - `⚠ 有问题要处理`：逐条处理。最值对不上时按 [references/check.md](references/check.md) 找原因，**先怀疑自己算错**，再怀疑图；不要为了让它通过而去改答案。
    - `度量` 里的数值和你算的对一遍。
-2. **运行 `node scripts/sogeo.js check 图.html`。** 它会真的打开网页，用鼠标拖滑动条、拖动点、按每个按钮、转图，再用手机尺寸打开一遍，然后点右上角“编辑”把图带到网站上，在网站上再验一遍控件。有 `✗` 就改好重来。
+2. **运行 `node scripts/sogeo.js check 图.html`。** 它会真的打开网页，用鼠标拖滑动条、拖动点、按每个按钮、转图，再用手机尺寸打开一遍，然后点右上角“编辑”，看图和题目照片有没有跟着链接带到网站上，在网站上再验一遍控件。有 `✗` 就改好重来。
 3. **亲眼看截图**（生成的 `.png` 和 `.检查-*.png`）。程序查不出来的靠你看：
    - 图和题目说的一样吗？形状、位置关系、字母有没有标反？
    - 该有的线都有吗？解题要用的辅助线、垂足、切点画了吗？虚实线对吗？
@@ -88,19 +92,29 @@ description: 把立体几何（或平面几何）题目、图片、手写草图�
 
 ## 交付
 
-- 把 **HTML 文件**发给用户，同名的 `.json` 也一起给（以后改图、在网站上点“打开”都用得到），并留好 `spec.json`。
-- 回复要短：图上画了什么、辅助线各有什么用、怎么操作（拖哪个滑动条、按哪个按钮）、题目的答案。不要贴 JSON，不要讲脚本怎么运行。
+1. **你能把 HTML 发布成公网链接**（自带发布网页、托管、部署之类的功能）：发布后先检查一遍，再在回复里**直接写出完整的网址文字**。不要做成卡片、按钮或附件，也不要把网址藏在别的文字后面。
+   - 检查：`node scripts/sogeo.js check https://发布后的网址`。平台给它套了外框、脚本查不了时，用你的浏览器打开看：能转、能拖、点“编辑”能跳过去。
+   - 只发布 HTML 这一个文件就行，它不依赖别的文件。
+2. **你没有发布功能**：把 HTML 文件发给用户。
+3. **不管哪种，最后都必须提醒用户一句（不能省）**：
+   > 建议用浏览器打开：进去后点右上角，选“在浏览器中打开”或“分享到浏览器”。在应用里直接看，编辑、下载这些功能可能用不了。
+
+另外：
+- `.json` 不要主动发，用户要才给；你自己留好 `.json` 和 `spec.json`，以后改图用。
+- 回复要短：图上画了什么、辅助线各有什么用、怎么操作（拖哪个滑动条、按哪个按钮）、题目的答案。不展开讲题，不贴 JSON，不讲脚本怎么运行。
 - 没做到、没验证的要说清楚，例如“这台机器打不开网站，跳转没有验证”。
 - 改图时存成新文件（如 `图-改1.html`），不要覆盖用户的原文件。
 
+**发出去之前对一遍**：检查没有 `✗`；截图亲眼看过；有发布功能的发的是网址文字；最后那句“用浏览器打开”的提醒写了。
+
 ## 环境
 
-脚本需要 Node 和 Playwright（带 Chromium）。检查是否能用：`node scripts/sogeo.js make examples/min-distance.spec.json -o 试一下.html`。
+脚本需要 Node 和 Playwright（带 Chromium）。不确定能不能用时，直接画用户的题，报错再处理；要单独试，可以用 `node scripts/sogeo.js make examples/min-distance.spec.json -o 试一下.html`。需要用户同意的安装步骤，先问。
 
 - 没有 Node、但有 Python 版 Playwright：把 `node scripts/sogeo.js` 换成 `python scripts/sogeo.py`，参数一样。
 - 都没有：`npm i playwright && npx playwright install chromium`，或 `pip install playwright && playwright install chromium`。已有 Chrome 时可以用环境变量 `CHROME_PATH` 指定它。
-- 生成不需要联网；`check` 的最后一步要能打开 https://sogeomath.github.io/ ，打不开会自动跳过并提示。
+- 生成不需要联网；`check` 的最后一步要能打开 https://sogeomath.github.io/app/ ，打不开会自动跳过并提示。
 
 **没有脚本环境时**（只有能点网页的浏览器工具）：
 - 用浏览器工具打开 `assets/engine.html`（打不开本地文件时，在技能目录运行 `python -m http.server`，再打开 `http://localhost:8000/assets/engine.html`），在页面里执行 `await Sogeo.make(spec)`。返回值里 `ok` 为 false 时看 `error`，`problems` 是要处理的问题，`html` 就是成品，存成文件即可。改图用 `await Sogeo.make(spec, { base: 旧图的 JSON })`，看图用 `Sogeo.describe(旧图的 JSON)`。然后自己打开成品，照“检查”里说的逐个拖、逐个按。
-- 连本地文件也打不开：打开 https://sogeomath.github.io/ ，点右侧“AI 助手”→“指令”，把 `{"commands":[…],"controls":[…]}` 贴进去执行；再点“导出 → 可交互网页”。这条路没有题目面板，滑动条和按钮写在 `controls` 里。
+- 连本地文件也打不开：打开 https://sogeomath.github.io/app/ ，点右侧“AI 助手”→“指令”，把 `{"commands":[…],"controls":[…]}` 贴进去执行；再点“导出 → 可交互网页”。这条路没有题目面板，滑动条和按钮写在 `controls` 里。

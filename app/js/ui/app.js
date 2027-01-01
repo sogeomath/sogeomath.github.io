@@ -589,7 +589,8 @@
       const r = await UI.form('保存', [{ key: 'n', label: '文件名', value: this.baseName() }], '保存');
       if (!r) return;
       this.fileName = (r.n || '').replace(/\.json$/i, '').trim() || null;
-      UI.download(this.baseName() + '.json', JSON.stringify(this.fileData(), null, 1), 'application/json');
+      const pics = ((this.problem && this.problem.images) || []).map((i) => i && i.dataUrl).filter(Boolean); // 题目照片也存进去
+      UI.download(this.baseName() + '.json', JSON.stringify(Object.assign(this.fileData(), pics.length ? { images: pics } : {}), null, 1), 'application/json');
     }
     loadData(data, keepUndo) {
       const snap = this.snapshot();
@@ -608,6 +609,7 @@
         if (this.ink) this.ink.load(data.ink);
         this.controls = Array.isArray(data.controls) ? data.controls : [];
         this.hud = data.hud && Array.isArray(data.hud.items) ? data.hud : { items: [] };
+        if (data.problem && Array.isArray(data.images)) data.problem.images = data.images.filter((x) => /^data:image\//.test(x)).map((x, i) => ({ dataUrl: x, name: '图 ' + (i + 1) }));
         this.setProblem(data.problem || null, true);
         this.emit('controls');
         this.emit('hud');

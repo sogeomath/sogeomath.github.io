@@ -124,20 +124,38 @@
     return (z ? 'z' : 'r') + btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   };
   const current = () => ({ file: JSON.parse(JSON.stringify(app.fileData())), name: D.name, fileName: D.fileName, images: D.images, size: [app.canvas.clientWidth, app.canvas.clientHeight] });
+  // 图整个放进链接里带过去，不用下载，也不靠两个页面互相传。照片 3 张以内先缩小再一起放；多了或者还是太大，就只带图
+  const MAX = 300000, STEPS = [[1400, 0.7], [1100, 0.62], [900, 0.55], [720, 0.5], [560, 0.45]], UA = navigator.userAgent;
+  let step = 0;
+  const shrink = (u, side, q) => new Promise((ok) => { const i = new Image(); i.onload = () => { const k = Math.min(1, side / Math.max(i.naturalWidth, i.naturalHeight)), c = h('canvas'); c.width = Math.max(1, Math.round(i.naturalWidth * k)); c.height = Math.max(1, Math.round(i.naturalHeight * k)); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(i, 0, 0, c.width, c.height); const s = c.toDataURL('image/jpeg', q); ok(s.length < u.length ? s : u); }; i.onerror = () => ok(u); i.src = u; });
+  async function link(tab) {
+    const d = current(), n = D.images.length, to = (c) => D.home + '#open=' + tab + ':' + c;
+    if (n && n <= 3) for (; step < STEPS.length; step++) { d.images = await Promise.all(D.images.map((u) => shrink(u, ...STEPS[step]))); const c = await packed(JSON.stringify(d)); if (c.length <= MAX) return { url: to(c), lost: 0 }; }
+    d.images = [];
+    if (n) { d.lost = n; d.from = /^http/.test(location.protocol) ? 'web' : 'file'; }
+    return { url: to(await packed(JSON.stringify(d))), lost: n };
+  }
+  /** 在微信、QQ、别的应用里，或者被关在别的网页的小框里打开：跳转和下载常常用不了，而且不会告诉网页 */
+  const boxed = (() => { let f = false; try { f = window.self !== window.top; } catch (e) { f = true; } return f || /MicroMessenger|QQ\/|DingTalk|Lark|Feishu|WeChat|; wv\)/i.test(UA) || (/iPhone|iPad/.test(UA) && !/Safari\//.test(UA)) || /^(blob|data|about|content):/.test(location.protocol); })();
+  async function copy(url, box) {
+    let ok = false;
+    try { await navigator.clipboard.writeText(url); ok = true; } catch (e) { const t = h('textarea', { style: { position: 'fixed', left: '-99px', width: '20px' } }); t.value = url; document.body.append(t); t.select(); try { ok = document.execCommand('copy'); } catch (x) { /* 下面显示出来 */ } t.remove(); }
+    box.innerHTML = '';
+    if (ok) { box.append(h('div', { class: 'info' }, '已复制。粘到手机或电脑的浏览器地址栏里打开，图就在里面。')); return; }
+    const t = h('textarea', { readonly: true, rows: 3, style: { width: '100%', fontSize: '12px' } }); t.value = url;
+    box.append(h('div', { class: 'info warn' }, '这里不让自动复制。长按下面的链接，全选、复制，再粘到浏览器里打开：'), t); t.focus(); t.select();
+  }
+  const saveAll = () => UI.download(D.name + '.json', JSON.stringify(Object.assign(current().file, { images: D.images })), 'application/json');
   async function go(tab) {
-    const d = current(), code = await packed(JSON.stringify(d)), small = code.length < 30000; // 先准备好，点“确定”时马上打开，不会被浏览器拦
-    const [name, msg] = { ai: ['AI 辅助', '即将跳转到网页版 Sogeo，用 AI 辅助编辑这张图。'], board: ['黑板', '即将跳转到网页版 Sogeo，用黑板模式打开这张图。'], pen: ['批注', '即将跳转到网页版 Sogeo，用画笔批注这张图。'], edit: ['编辑', '即将跳转到网页版 Sogeo 进行编辑。'] }[tab];
-    await UI.modal(name, h('div', { style: { lineHeight: 1.9 } }, msg, h('div', { class: 'note' }, '图会直接带过去，不用重新导入。需要联网。')), [{ label: '取消', value: null }, {
-      label: '确定', primary: true,
-      onClick: () => {
-        const u = D.home + '#open=' + tab + ':' + (small ? code : '');
-        if (!small) { const send = (e) => { if (e.source === w && e.data && e.data.sogeo === 'ready') { window.removeEventListener('message', send); w.postMessage({ sogeo: 'file', data: d }, new URL(D.home).origin); } }; window.addEventListener('message', send); }
-        const w = window.open(u, '_blank');
-        if (!w && small) location.href = u;
-        else if (!w) { UI.download(D.name + '.json', JSON.stringify(d.file), 'application/json'); UI.toast('浏览器拦住了新页面。已下载 .json，可以在网页版里点“打开”', 'err', 7000); }
-        return true;
-      },
-    }]);
+    const { url, lost } = await link(tab), name = { ai: 'AI 辅助', board: '黑板', pen: '批注', edit: '编辑' }[tab];
+    const msg = { ai: '即将跳转到网页版 Sogeo，用 AI 辅助编辑这张图。', board: '即将跳转到网页版 Sogeo，用黑板模式打开这张图。', pen: '即将跳转到网页版 Sogeo，用画笔批注这张图。', edit: '即将跳转到网页版 Sogeo 进行编辑。' }[tab];
+    const out = h('div', { class: 'vw-out' }), pics = D.images.length, tip = h('div', { class: 'note' }, boxed ? '现在好像是在应用里打开的，可能跳不过去。没反应的话，点“复制链接”，粘到浏览器里打开。' : '图会直接带过去，不用重新导入。需要联网。');
+    const body = h('div', { class: 'vw-go', style: { lineHeight: 1.9 } }, msg, tip, lost ? h('div', { class: 'info warn' }, '题目照片' + (lost > 3 ? '有 ' + lost + ' 张，数量太多' : '太大') + '，不会一起带过去，图可以照常编辑。需要照片的话，点“下载（含照片）”，再到网页版里点“打开”。') : null,
+      h('div', { class: 'btnrow' }, h('button', { class: 'vw-copy', onclick: () => copy(url, out) }, '复制链接'), h('button', { class: 'vw-save', onclick: () => { saveAll(); out.innerHTML = ''; out.append(h('div', { class: 'note' }, boxed ? '这里可能不让下载。没有开始的话，用右上角菜单里的“在浏览器中打开”，再点下载。' : '没有开始下载？点“复制链接”，用浏览器打开再试。')); } }, pics ? '下载（含照片）' : '下载')), out);
+    const done = UI.modal(name, body, [{ label: '取消', value: null }]), foot = body.closest('.modal-box').querySelector('.foot');
+    // 用真正的链接，不用程序弹窗口，不容易被拦；过一会儿还停在这里，就说明没跳成
+    foot.append(h('a', { class: 'btn primary', href: url, target: '_blank', rel: 'noopener', onclick: () => { let left = false; const gone = () => { left = true; }; window.addEventListener('blur', gone, { once: true }); document.addEventListener('visibilitychange', gone, { once: true }); setTimeout(() => { if (!body.isConnected) return; if (left || document.hidden) foot.querySelector('button').click(); else { out.innerHTML = ''; out.append(h('div', { class: 'info warn' }, '没有跳过去？点“复制链接”，粘到浏览器里打开。')); } }, 1600); } }, '确定'));
+    await done;
   }
 
   // ------------------------------------------------------------ 按钮

@@ -223,7 +223,7 @@
     const f = e.target.files[0];
     if (!f) return;
     const rd = new FileReader();
-    rd.onload = async () => { try { const d = JSON.parse(rd.result); if (!(await SG.Archive.guard(app))) return; app.loadData(d); app.fileName = f.name.replace(/\.json$/i, ''); app.fit(); UI.toast('已打开 ' + f.name, 'ok'); } catch (err) { UI.toast('文件无法解析：' + err.message, 'err'); } };
+    rd.onload = async () => { try { await SG.ExportHTML.openText(app, rd.result, f.name); } catch (err) { UI.toast('文件无法解析：' + err.message, 'err'); } };
     rd.readAsText(f);
     e.target.value = '';
   });

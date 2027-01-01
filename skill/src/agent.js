@@ -93,7 +93,7 @@
       app.draw();
       await new Promise((r) => setTimeout(r, 450)); // 等过渡动画走完
       app.draw();
-      Object.assign(out, { ok: true, name: app.baseName(), message: spec.message || '', measures: measures(), counts: count(), html: (await SG.ExportHTML.build(app)).replace(/"home":"[^"]*"/, '"home":"https://sogeomath.github.io/"'), json: JSON.stringify(app.fileData()) });
+      Object.assign(out, { ok: true, name: app.baseName(), message: spec.message || '', measures: measures(), counts: count(), html: (await SG.ExportHTML.build(app)).replace(/"home":"[^"]*"/, '"home":"https://sogeomath.github.io/app/"'), json: JSON.stringify(app.fileData()) });
     } catch (e) { out.error = e.message; } finally { quiet(); }
     return out;
   }

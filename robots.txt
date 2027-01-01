@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sogeomath.github.io/sitemap.xml

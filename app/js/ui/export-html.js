@@ -27,7 +27,7 @@
   function data(app) {
     const d = JSON.parse(JSON.stringify(app.fileData())), v = {}, pb = app.problem;
     for (const k of ['axes', 'axisNumbers', 'ground', 'grid3d', 'coords', 'workGrid', 'showDots', 'hiddenMode', 'fontSize', 'lineScale', 'upright', 'gridStep', 'turnAll', 'magnet', 'snapGrid', 'snapStep']) if (app.view[k] !== undefined) v[k] = app.view[k];
-    return { file: d, view: v, name: app.baseName(), logo: document.querySelector('#topbar .brand svg').outerHTML, fileName: app.fileName || null, images: ((pb && pb.images) || []).map((i) => i && i.dataUrl).filter(Boolean), home: /^http/.test(location.protocol) ? location.origin + location.pathname.replace(/index\.html$/, '') : 'https://sogeomath.github.io/', size: [app.canvas.clientWidth, app.canvas.clientHeight] };
+    return { file: d, view: v, name: app.baseName(), logo: document.querySelector('#topbar .brand svg').outerHTML, fileName: app.fileName || null, images: ((pb && pb.images) || []).map((i) => i && i.dataUrl).filter(Boolean), home: /^http/.test(location.protocol) ? location.origin + location.pathname.replace(/index\.html$/, '') : 'https://sogeomath.github.io/app/', size: [app.canvas.clientWidth, app.canvas.clientHeight] };
   }
   async function build(app) {
     const D = data(app);
@@ -50,7 +50,24 @@
     const b = Uint8Array.from(atob(s.slice(1).replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
     return s[0] === 'z' ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text() : new TextDecoder().decode(b);
   };
-  /** 网址里带着图（图不大时），或由打开它的那个文件发过来（图大时） */
+  /** “打开”的文件：.json，或导出的可交互网页 .html。返回 { file, images, name } */
+  function parse(text) {
+    const i = text.indexOf('window.SG_DATA='), j = i < 0 ? -1 : text.indexOf(';</script>', i);
+    if (j > 0) return JSON.parse(text.slice(i + 15, j));
+    if (/^\s*</.test(text)) throw new Error('这个网页不是 Sogeo 导出的');
+    const d = JSON.parse(text);
+    return d.file ? d : { file: d, images: d.images };
+  }
+  async function openText(app, text, fname) {
+    const d = parse(text);
+    if (!(await SG.Archive.guard(app))) return;
+    app.loadData(Object.assign({}, d.file, { images: d.images || d.file.images }));
+    app.fileName = d.fileName || fname.replace(/\.(json|html?)$/i, '');
+    app.fit();
+    if (app.problem) app.emit('openProblemTab');
+    UI.toast('已打开 ' + fname, 'ok');
+  }
+  /** 网址里带着图；以前导出的文件在图大时由那个文件直接发过来 */
   async function receive(app) {
     const m = /^#open=(ai|edit|board|pen):(\w[\w-]*)?$/.exec(location.hash);
     const take = async (pack) => {
@@ -89,7 +106,8 @@
     else if (tab === 'board') app.board.set(true);
     else if (tab === 'pen') { app.ink.setOn(true); app.ink.set('tool', 'pen'); } else if (app.problem) app.emit('openProblemTab');
     UI.toast('已打开 ' + (d.name || '图形') + '，可以继续编辑了', 'ok');
+    if (d.lost) UI.modal('题目照片没有带过来', h('div', { style: { lineHeight: 1.9 } }, (d.lost > 3 ? '题目照片有 ' + d.lost + ' 张，数量太多' : '题目照片太大') + '，没有传过来。图、滑动条和题目文字都在，可以照常编辑。', h('div', { class: 'note' }, d.from === 'file' ? '需要照片的话：点顶栏的“打开”，直接选你刚才那个 HTML 文件。也可以在那个文件里点“下载（含照片）”，再打开下载的文件。' : '需要照片的话：回到刚才那个网页，点“下载（含照片）”，再点这里顶栏的“打开”，选下载好的文件。')), [{ label: '知道了', primary: true, value: 1 }]);
   }
 
-  SG.ExportHTML = { build, save, receive, data };
+  SG.ExportHTML = { build, save, receive, data, parse, openText };
 })(globalThis.SG = globalThis.SG || {});

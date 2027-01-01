@@ -8,6 +8,7 @@ body.viewer #hud { top: 12px; }
 body.viewer .vw-n { font-family: "Times New Roman", serif; font-style: italic; font-size: 15px; font-synthesis: none; }
 body.viewer .sec h5 { justify-content: flex-start; font-size: 14px; }
 .vw-img { display: block; max-width: 100%; border-radius: 10px; margin-top: 8px; }
+.vw-go .btnrow { margin-top: 12px; } .vw-out { margin-top: 8px; line-height: 1.7; } #modal .foot a.primary { padding: 8px 20px; border-radius: 12px; text-decoration: none; }
 /* 手机、竖屏：面板放到下面，不盖住图 */
 @media (max-width: 800px) {
   body.viewer #main { flex-direction: column; } body.viewer #side { position: static; width: auto; height: 42%; flex: none; box-shadow: var(--sh1); } body.viewer #topbar .vw-views { display: none; }
