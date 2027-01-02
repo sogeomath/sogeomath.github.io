@@ -21,12 +21,12 @@
     return { app, guide: { hello: str(w.hello, 200), say: arr(w.say).map((s) => str(s, 200)).filter(Boolean).slice(0, 4) },
       notices: d.notices.map((n) => n && { id: str(n.id, 60), title: str(n.title, 60), date: str(n.date, 20), until: str(n.until, 10), text: arr(n.text).map((s) => str(s, 600)).filter(Boolean).slice(0, 8), links: links(n.links), pop: n.pop === true }).filter((n) => n && n.id && n.title).slice(0, 10) };
   }
-  let info = clean(load(SAVED, null)), online = false, at = 0, job = null; const subs = [];
+  let info = clean(load(SAVED, null)), online = false, at = 0, job = null, why = ''; const subs = [];
   /** 去官网读一次。读完（或者没读到）都算结束 */
-  function pull() {
+  function pull(again) {
     if (!URL_) return Promise.resolve();
-    at = Date.now(); const c = new AbortController(), t = setTimeout(() => c.abort(), 8000);
-    return fetch(URL_, { cache: 'no-store', credentials: 'omit', signal: c.signal }).then((r) => (r.ok ? r.json() : null)).then((d) => { const n = clean(d); if (n) { info = n; online = true; save(SAVED, n); } }).catch(() => { /* 没网：用上次的 */ }).then(() => { clearTimeout(t); subs.forEach((f) => f()); });
+    at = Date.now(); const c = new AbortController(), t = setTimeout(() => c.abort(), 20000);
+    return fetch(URL_, { cache: 'no-store', credentials: 'omit', signal: c.signal }).then((r) => (r.ok ? r.json() : null)).then((d) => { const n = clean(d); if (n) { info = n; online = true; why = ''; save(SAVED, n); } else why = '内容不对'; }).catch((e) => { why = String(e); /* 没网：用上次的，过一会儿再试一次 */ if (!again) setTimeout(() => pull(true), 6000); }).then(() => { clearTimeout(t); subs.forEach((f) => f()); });
   }
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   const list = () => (info ? info.notices.filter((n) => !n.until || n.until >= today()) : []);
@@ -44,10 +44,10 @@
   /** 通知的内容。all：铃铛里看，不管看没看过；否则只放没看过的 */
   function view(all) { const q = all ? { update: update(), notices: list().slice(0, 3) } : unread(); return [q.update ? upCard(q.update) : null, ...q.notices.slice(0, 5).map(card)].filter(Boolean); }
   /** APP、电脑版里：当前版本是不是最新 */
-  function version() { const b = B(); return b ? h('p', { class: 'nt-ver' }, '当前版本 ' + b.v + (update() ? '，有新版本 ' + update().version : online ? '，已是最新' : '（没连上官网，暂时不知道有没有新版）')) : null; }
+  function version() { const b = B(); if (!b) return null; const p = h('p', { class: 'nt-ver' }), put = () => { p.textContent = '当前版本 ' + b.v + (update() ? '，有新版本 ' + update().version : online ? '，已是最新' : why ? '（没连上官网，暂时不知道有没有新版）' : '，正在看有没有新版…'); }; put(); subs.push(put); return p; } // 窗口开着时读到了，字跟着变
 
   /** 开始读；最多等 ms 毫秒（已经知道有要弹的就不等） */
   function wait(ms) { start(); return unread().pop ? Promise.resolve() : Promise.race([job, new Promise((ok) => setTimeout(ok, ms))]); }
   function start() { if (job) return; job = pull(); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - at > 36e5) pull(); }); } // 放在后台很久再回来：再读一次，只亮红点
-  SG.Notice = { start, wait, unread, mark, view, version, guide: () => (info ? info.guide : {}), onChange: (f) => subs.push(f), clean, newer };
+  SG.Notice = { start, why: () => why, wait, unread, mark, view, version, guide: () => (info ? info.guide : {}), onChange: (f) => subs.push(f), clean, newer };
 })(globalThis.SG = globalThis.SG || {});

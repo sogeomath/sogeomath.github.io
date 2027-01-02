@@ -44,6 +44,8 @@ const http = require('http'), fs = require('fs'), path = require('path'), assert
     await d.close('知道了'); assert.strictEqual(await d.open(), '', '同一个版本只弹一次'); await d.p.click('#bell'); await d.p.waitForTimeout(200); assert.ok((await d.text()).includes('有新版本 2.0.10'), '铃铛里一直看得到'); await d.c.close();
   }));
 
+  step('窗口开着时读到了，版本那行字跟着变；第一次没连上会自己再试');
+  { const d = await device('apk'); d.set(null); await d.open(); assert.ok((await d.text()).includes('没连上官网')); d.set({ notices: [], app: {} }); await d.p.waitForFunction(() => document.querySelector('.nt-ver').textContent.includes('已是最新'), null, { timeout: 9000 }); await d.c.close(); }
   step('使用说明也能从官网改；网很慢时不卡住');
   { const d = await device('web'); d.set({ notices: [], guide: { hello: '你好呀', say: ['大字一', '大字二'] } }); await d.open(); await d.close('确认'); await d.open(); const t = await d.text(); assert.ok(t.includes('你好呀') && t.includes('大字二') && !t.includes('可能不准确')); await d.c.close(); }
   { const d = await device('web'); await d.open(); await d.close('确认'); await d.c.unroute('**/notice.json'); await d.c.route('**/notice.json', () => {}); await d.open(); await d.p.waitForSelector('#modal:not(.hidden)', { timeout: 3000 }); assert.strictEqual(await d.title(), GUIDE); await d.c.close(); }
