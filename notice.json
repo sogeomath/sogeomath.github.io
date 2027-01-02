@@ -1,51 +1,8 @@
 {
-  "notices": [
-    {
-      "id": "2027-01-02-welcome",
-      "title": "欢迎使用新版 Sogeo",
-      "date": "1月2日",
-      "until": "2027-01-02",
-      "pop": true,
-      "text": [
-        "液态玻璃界面、AI 笔、黑板讲课都已经上线，欢迎试用。",
-        "以后有新功能、新版本，都会在这里告诉大家。"
-      ],
-      "links": [
-        {
-          "text": "看看官网介绍",
-          "url": "https://sogeomath.github.io/"
-        }
-      ]
-    }
-  ],
-  "guide": {
-    "hello": "",
-    "say": []
-  },
+  "notices": [],
+  "guide": { "hello": "", "say": [] },
   "app": {
-    "apk": {
-      "version": "2.0.5",
-      "text": "",
-      "links": [
-        {
-          "text": "下载安卓版",
-          "url": "https://4ksgnmykjwhx3.doubaoapps.com/app/app_17hhnb1mw5u/download/share-spaces/XPJRBY/files/5cc25662-2eae-4b77-b7f3-10c74aabfe30/download"
-        }
-      ]
-    },
-    "win": {
-      "version": "2.0.2",
-      "text": "",
-      "links": [
-        {
-          "text": "下载安装版",
-          "url": "https://4ksgnmykjwhx3.doubaoapps.com/app/app_17hhnb1mw5u/download/share-spaces/XPJRBY/files/c3d8be3f-a9b3-426e-aa35-388703094b5b/download"
-        },
-        {
-          "text": "下载免安装版",
-          "url": "https://4ksgnmykjwhx3.doubaoapps.com/app/app_17hhnb1mw5u/download/share-spaces/XPJRBY/files/aa433bb1-56a3-402e-abde-11052a4d30fb/download"
-        }
-      ]
-    }
+    "apk": { "version": "2.0.5", "text": "", "links": [{ "text": "下载安卓版", "url": "https://4ksgnmykjwhx3.doubaoapps.com/app/app_17hhnb1mw5u/download/share-spaces/XPJRBY/files/5cc25662-2eae-4b77-b7f3-10c74aabfe30/download" }] },
+    "win": { "version": "2.0.2", "text": "", "links": [{ "text": "下载安装版", "url": "https://4ksgnmykjwhx3.doubaoapps.com/app/app_17hhnb1mw5u/download/share-spaces/XPJRBY/files/c3d8be3f-a9b3-426e-aa35-388703094b5b/download" }, { "text": "下载免安装版", "url": "https://4ksgnmykjwhx3.doubaoapps.com/app/app_17hhnb1mw5u/download/share-spaces/XPJRBY/files/aa433bb1-56a3-402e-abde-11052a4d30fb/download" }] }
   }
 }
