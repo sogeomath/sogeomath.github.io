@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>访问统计</title><meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://hm.baidu.com; img-src https://hm.baidu.com; connect-src https://hm.baidu.com">
+</head><body><script>
+// 百度统计关在这里跑。这一页由 js/stat.js 放进 sandbox 小框（没有 allow-same-origin），
+// 所以脚本碰不到本站的存储（API Key、图）、上一层页面和它的网址，只知道下面传进来的页面名。
+(function () {
+  if (window.parent === window) return; // 只在小框里用
+  var at = {}; try { at = JSON.parse(window.name) || {}; } catch (e) { /* 空着 */ }
+  window.name = '';
+  // 小框里没有 cookie 和本地存储，给它一份假的；它自己的访客编号交给外面单独存，才分得清新老访客
+  var jar = {}; String(at.jar || '').split('; ').forEach(function (p) { var i = p.indexOf('='); if (i > 0) jar[p.slice(0, i)] = p.slice(i + 1); });
+  var all = function () { return Object.keys(jar).map(function (k) { return k + '=' + jar[k]; }).join('; '); }, tell = function () { parent.postMessage({ sgStat: all() }, '*'); };
+  Object.defineProperty(document, 'cookie', { get: all, set: function (s) {
+    s = String(s); var p = s.split(';')[0], i = p.indexOf('='), k = p.slice(0, i).trim(), ex = /expires=([^;]+)/i.exec(s); if (i < 1) return;
+    if (ex && Date.parse(ex[1]) < Date.now()) delete jar[k]; else jar[k] = p.slice(i + 1).trim(); tell(); } });
+  var box = function () { var m = {}; return { getItem: function (k) { return k in m ? m[k] : null; }, setItem: function (k, v) { m[k] = String(v); }, removeItem: function (k) { delete m[k]; }, clear: function () { m = {}; } }; };
+  ['localStorage', 'sessionStorage'].forEach(function (n) { Object.defineProperty(window, n, { value: box() }); });
+  window._hmt = [['_setAutoPageview', false]];
+  if (at.ref) window._hmt.push(['_setReferrerOverride', at.ref]);
+  window._hmt.push(['_trackPageview', at.page || '/']);
+  window.addEventListener('message', function (e) { if (e.source === parent && e.data && typeof e.data.page === 'string') window._hmt.push(['_trackPageview', e.data.page]); });
+  var s = document.createElement('script'); s.src = 'https://hm.baidu.com/hm.js?41f8c56f65cf01ff579e7d7bdbc2d05c'; document.body.appendChild(s);
+})();
+</script></body></html>

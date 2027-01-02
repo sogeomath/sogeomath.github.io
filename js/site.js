@@ -36,7 +36,7 @@
   const dlg = $('#dl'), UA = navigator.userAgent, inBox = /MicroMessenger|QQ\/|QQBrowser\/.*MQQ|DingTalk|Lark|Feishu|; wv\)/i.test(UA), apple = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1), TAG = { apk: 'tag/v2.0.7', setup: 'tag/win-v2.0.3', portable: 'tag/win-v2.0.3' };
   { const q = $('#qq-c'), num = $('.qq b').textContent; q.addEventListener('click', async () => { let ok = true; try { await navigator.clipboard.writeText(num); } catch (x) { const i = document.createElement('textarea'); i.value = num; document.body.append(i); i.select(); ok = document.execCommand('copy'); i.remove(); } const en = L === TEXT.en; q.textContent = ok ? (en ? 'Copied' : '已复制') : num; setTimeout(() => { q.textContent = L === TEXT.en ? L.qqC : zh.qqC; }, 2500); }); }
   for (const a of $$('[data-dl]')) a.addEventListener('click', (e) => {
-    const k = a.dataset.dl, D = L.dl, no = apple && k === 'apk', stop = inBox || no; if (stop) e.preventDefault();
+    const k = a.dataset.dl, D = L.dl, no = apple && k === 'apk', stop = inBox || no; if (stop) e.preventDefault(); else if (window.SG_STAT) window.SG_STAT('/download/' + { apk: 'android', setup: 'windows-setup', portable: 'windows-portable' }[k]);
     $('#dl-t').textContent = no ? D.web : inBox ? D.boxed : D.going(D.name[k]);
     $('#dl-b').innerHTML = (no ? [D.ios] : inBox ? [D.wx, D.how[k]] : [D.ok, D.no, D.how[k]]).concat(no ? [] : D.alt.replace('@', 'https://github.com/zhengjy654321/Solid-geometry-drawing/releases/' + TAG[k])).map((x) => '<p>' + x + '</p>').join('');
     const c = $('#dl-c'), go = $('#dl-a'); c.hidden = no; c.textContent = D.copy; go.textContent = no ? D.web : D.again; go.href = no ? 'app/' : a.href;

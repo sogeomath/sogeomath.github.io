@@ -6,6 +6,7 @@ rd=lambda p:open(R+p,encoding='utf-8').read()
 shutil.copytree(H+'/pkg',O) ; os.makedirs(O+'/assets',exist_ok=True); os.makedirs(O+'/references',exist_ok=True)
 safe=lambda s:re.sub(r'</(script)',r'<\\/\1',s,flags=re.I).replace('<!--','<\\!--')
 html=rd('index.html')
+html,n=re.subn(r'  <!-- 访问统计[^\n]*\n[^\n]*\n','',html); assert n==1 # 技能不统计
 ver=re.search(r'SG_VER = "(\w+)"',html).group(1)
 # 去掉版本核对、外部样式和脚本引用
 html=re.sub(r'  <script>\n    // 浏览器会把旧网页留.*?</script>\n','',html,flags=re.S)

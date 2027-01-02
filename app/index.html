@@ -12,7 +12,7 @@
   <link rel="canonical" href="https://sogeomath.github.io/app/">
   <script>
     // 浏览器会把旧网页留 10 分钟：打开时核对版本，旧了就自动换成最新的（每个新版本只换一次，不会反复刷新）
-    window.SG_VER = "58d67fadd64a776d";
+    window.SG_VER = "58d67fadd6345548";
     if (/^http/.test(location.protocol)) (async function () {
       try {
         var r = await fetch('version.txt', { cache: 'no-store' }), v = r.ok ? (await r.text()).trim() : '';
@@ -34,9 +34,9 @@
       addEventListener('error', function (e) { if (e.target.tagName === 'SCRIPT' && b.isConnected) { t.innerHTML = '有文件没有下载成功，图没有丢。<br>'; var k = document.createElement('button'); k.textContent = '重新加载'; k.onclick = function () { location.reload(); }; t.appendChild(k); } }, true);
       setTimeout(function () { if (b.isConnected && !t.firstChild) t.textContent = '网络有点慢，还在加载，没有卡住。图不会丢，再等一下。'; }, 7000); })();
   </script>
-  <link rel="stylesheet" href="css/fonts.css?v=58d67fadd64a776d">
-  <link rel="stylesheet" href="css/style.css?v=58d67fadd64a776d">
-  <link rel="stylesheet" href="css/glass.css?v=58d67fadd64a776d">
+  <link rel="stylesheet" href="css/fonts.css?v=58d67fadd6345548">
+  <link rel="stylesheet" href="css/style.css?v=58d67fadd6345548">
+  <link rel="stylesheet" href="css/glass.css?v=58d67fadd6345548">
   <header id="topbar">
     <a class="brand" href="../" title="回到 Sogeo 介绍页"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#23407e"/><stop offset=".55" stop-color="#14264f"/><stop offset="1" stop-color="#0b1530"/></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#cfe3ff"/><stop offset="1" stop-color="#6fa8ff"/></linearGradient><radialGradient id="lgC" cx=".3" cy=".1" r=".8"><stop offset="0" stop-color="#9cc4ff" stop-opacity=".55"/><stop offset="1" stop-color="#9cc4ff" stop-opacity="0"/></radialGradient></defs><rect x="1" y="1" width="38" height="38" rx="11.5" fill="url(#lgA)"/><rect x="1" y="1" width="38" height="38" rx="11.5" fill="url(#lgC)"/><rect x="1.5" y="1.5" width="37" height="37" rx="11" fill="none" stroke="#fff" stroke-opacity=".22"/><path d="M10.5 14.5v11M29.5 14.5v11M20 20v11" stroke="#9cc4ff" stroke-opacity=".5" stroke-width="1.2" stroke-linecap="round"/><path d="M29.5 14.5L20 9l-9.5 5.5L20 20l9.5 5.5L20 31l-9.5-5.5" fill="none" stroke="url(#lgB)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nm"><b>SOGEO</b><span>立体几何绘图器</span></span></a>
     <div class="group">
@@ -139,59 +139,61 @@
   <input type="file" id="fileInput" accept=".json,.html,.htm,application/json,text/html" class="hidden">
 
   <!-- 核心（无 DOM 依赖） -->
-  <script src="js/ui/splash.js?v=58d67fadd64a776d"></script>
-  <script src="js/core/vec.js?v=58d67fadd64a776d"></script>
-  <script src="js/core/exact.js?v=58d67fadd64a776d"></script>
-  <script src="js/core/style.js?v=58d67fadd64a776d"></script>
-  <script src="js/core/scene.js?v=58d67fadd64a776d"></script>
-  <script src="js/core/solids.js?v=58d67fadd64a776d"></script>
-  <script src="js/core/measure.js?v=58d67fadd64a776d"></script>
-  <script src="js/core/commands.js?v=58d67fadd64a776d"></script>
-  <script src="js/core/textvars.js?v=58d67fadd64a776d"></script>
-  <script src="js/core/shapes.js?v=58d67fadd64a776d"></script>
+  <script src="js/ui/splash.js?v=58d67fadd6345548"></script>
+  <script src="js/core/vec.js?v=58d67fadd6345548"></script>
+  <script src="js/core/exact.js?v=58d67fadd6345548"></script>
+  <script src="js/core/style.js?v=58d67fadd6345548"></script>
+  <script src="js/core/scene.js?v=58d67fadd6345548"></script>
+  <script src="js/core/solids.js?v=58d67fadd6345548"></script>
+  <script src="js/core/measure.js?v=58d67fadd6345548"></script>
+  <script src="js/core/commands.js?v=58d67fadd6345548"></script>
+  <script src="js/core/textvars.js?v=58d67fadd6345548"></script>
+  <script src="js/core/shapes.js?v=58d67fadd6345548"></script>
   <!-- 渲染 -->
-  <script src="js/render/camera.js?v=58d67fadd64a776d"></script>
-  <script src="js/render/renderer.js?v=58d67fadd64a776d"></script>
-  <script src="js/render/backend.js?v=58d67fadd64a776d"></script>
+  <script src="js/render/camera.js?v=58d67fadd6345548"></script>
+  <script src="js/render/renderer.js?v=58d67fadd6345548"></script>
+  <script src="js/render/backend.js?v=58d67fadd6345548"></script>
   <!-- 界面 -->
-  <script src="js/lib/marked.min.js?v=58d67fadd64a776d"></script>
-  <script src="js/lib/purify.min.js?v=58d67fadd64a776d"></script>
-  <script src="js/core/figs.js?v=58d67fadd64a776d"></script>
-  <script src="js/core/flat.js?v=58d67fadd64a776d"></script>
-  <script src="js/core/params.js?v=58d67fadd64a776d"></script>
-  <script src="js/ui/dom.js?v=58d67fadd64a776d"></script>
-  <script src="js/ui/select.js?v=58d67fadd64a776d"></script>
-  <script src="js/ui/md.js?v=58d67fadd64a776d"></script>
-  <script src="js/ui/app.js?v=58d67fadd64a776d"></script>
-  <script src="js/ui/tools.js?v=58d67fadd64a776d"></script>
-  <script src="js/ui/toolprefs.js?v=58d67fadd64a776d"></script>
-  <script src="js/ui/interact.js?v=58d67fadd64a776d"></script>
-  <script src="js/ui/quick.js?v=58d67fadd64a776d"></script>
-  <script src="js/ui/panels.js?v=58d67fadd64a776d"></script>
-  <script src="js/ui/textui.js?v=58d67fadd64a776d"></script>
-  <script src="js/ui/joystick.js?v=58d67fadd64a776d"></script>
-  <script src="js/ui/viewctl.js?v=58d67fadd64a776d"></script>
-  <script src="js/ai/prompt.js?v=58d67fadd64a776d"></script>
-  <script src="js/ai/client.js?v=58d67fadd64a776d"></script>
-  <script src="js/ai/keys.js?v=58d67fadd64a776d"></script>
-  <script src="js/ai/vault.js?v=58d67fadd64a776d"></script>
-  <script src="js/ai/problem.js?v=58d67fadd64a776d"></script>
-  <script src="js/ui/actions.js?v=58d67fadd64a776d"></script>
-  <script src="js/ui/controls.js?v=58d67fadd64a776d"></script>
-  <script src="js/ui/hud.js?v=58d67fadd64a776d"></script>
-  <script src="js/ui/models.js?v=58d67fadd64a776d"></script>
-  <script src="js/ui/ai-panel.js?v=58d67fadd64a776d"></script>
-  <script src="js/ui/archive.js?v=58d67fadd64a776d"></script>
-  <script src="js/ui/problem-ui.js?v=58d67fadd64a776d"></script>
-  <script src="js/ui/board.js?v=58d67fadd64a776d"></script>
-  <script src="js/ui/ink-ai.js?v=58d67fadd64a776d"></script>
-  <script src="js/ui/ink.js?v=58d67fadd64a776d"></script>
-  <script src="js/ui/export.js?v=58d67fadd64a776d"></script>
-  <script src="js/ui/export-html.js?v=58d67fadd64a776d"></script>
-  <script src="js/ui/motion.js?v=58d67fadd64a776d"></script>
-  <script src="js/ui/notice.js?v=58d67fadd64a776d"></script>
-  <script src="js/ui/share.js?v=58d67fadd64a776d"></script>
-  <script src="js/ui/undostore.js?v=58d67fadd64a776d"></script>
-  <script src="js/ui/main.js?v=58d67fadd64a776d"></script>
+  <script src="js/lib/marked.min.js?v=58d67fadd6345548"></script>
+  <script src="js/lib/purify.min.js?v=58d67fadd6345548"></script>
+  <script src="js/core/figs.js?v=58d67fadd6345548"></script>
+  <script src="js/core/flat.js?v=58d67fadd6345548"></script>
+  <script src="js/core/params.js?v=58d67fadd6345548"></script>
+  <script src="js/ui/dom.js?v=58d67fadd6345548"></script>
+  <script src="js/ui/select.js?v=58d67fadd6345548"></script>
+  <script src="js/ui/md.js?v=58d67fadd6345548"></script>
+  <script src="js/ui/app.js?v=58d67fadd6345548"></script>
+  <script src="js/ui/tools.js?v=58d67fadd6345548"></script>
+  <script src="js/ui/toolprefs.js?v=58d67fadd6345548"></script>
+  <script src="js/ui/interact.js?v=58d67fadd6345548"></script>
+  <script src="js/ui/quick.js?v=58d67fadd6345548"></script>
+  <script src="js/ui/panels.js?v=58d67fadd6345548"></script>
+  <script src="js/ui/textui.js?v=58d67fadd6345548"></script>
+  <script src="js/ui/joystick.js?v=58d67fadd6345548"></script>
+  <script src="js/ui/viewctl.js?v=58d67fadd6345548"></script>
+  <script src="js/ai/prompt.js?v=58d67fadd6345548"></script>
+  <script src="js/ai/client.js?v=58d67fadd6345548"></script>
+  <script src="js/ai/keys.js?v=58d67fadd6345548"></script>
+  <script src="js/ai/vault.js?v=58d67fadd6345548"></script>
+  <script src="js/ai/problem.js?v=58d67fadd6345548"></script>
+  <script src="js/ui/actions.js?v=58d67fadd6345548"></script>
+  <script src="js/ui/controls.js?v=58d67fadd6345548"></script>
+  <script src="js/ui/hud.js?v=58d67fadd6345548"></script>
+  <script src="js/ui/models.js?v=58d67fadd6345548"></script>
+  <script src="js/ui/ai-panel.js?v=58d67fadd6345548"></script>
+  <script src="js/ui/archive.js?v=58d67fadd6345548"></script>
+  <script src="js/ui/problem-ui.js?v=58d67fadd6345548"></script>
+  <script src="js/ui/board.js?v=58d67fadd6345548"></script>
+  <script src="js/ui/ink-ai.js?v=58d67fadd6345548"></script>
+  <script src="js/ui/ink.js?v=58d67fadd6345548"></script>
+  <script src="js/ui/export.js?v=58d67fadd6345548"></script>
+  <script src="js/ui/export-html.js?v=58d67fadd6345548"></script>
+  <script src="js/ui/motion.js?v=58d67fadd6345548"></script>
+  <script src="js/ui/notice.js?v=58d67fadd6345548"></script>
+  <script src="js/ui/share.js?v=58d67fadd6345548"></script>
+  <script src="js/ui/undostore.js?v=58d67fadd6345548"></script>
+  <script src="js/ui/main.js?v=58d67fadd6345548"></script>
+  <!-- 访问统计：隔离运行，碰不到密钥和图，见 js/stat.js -->
+  <script>if (location.hostname === "sogeomath.github.io") addEventListener("load", function () { var s = document.createElement("script"); s.src = "/js/stat.js"; document.body.appendChild(s); });</script>
 </body>
 </html>

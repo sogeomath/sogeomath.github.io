@@ -141,5 +141,7 @@
     addEventListener('hashchange', show); show();
   })();
 </script>
+  <!-- 访问统计：隔离运行，碰不到密钥和图，见 js/stat.js -->
+  <script>if (location.hostname === "sogeomath.github.io") addEventListener("load", function () { var s = document.createElement("script"); s.src = "/js/stat.js"; document.body.appendChild(s); });</script>
 </body>
 </html>

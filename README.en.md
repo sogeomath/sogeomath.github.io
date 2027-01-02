@@ -204,6 +204,7 @@ Examples of exported pages: [sphere meets pyramid](https://sogeomath.github.io/d
 - **API keys stay on your device.** They are sent directly to the endpoint you choose, never through us.
 - **When you use AI**, the problem, the current figure and what you write are sent to the model provider you chose.
 - **Online notices**: on start, the app reads notices and the latest version number from the website. It only reads and uploads nothing.
+- **Visit statistics**: the website and the web version use Baidu Tongji to count visits and download clicks. Baidu uses cookies to tell visitors apart and can see a visitor's IP address and browser details. Its script runs in an isolated frame and cannot read your keys, figures or problems. The Android and Windows versions and exported pages contain no statistics.
 - **Exported pages** contain no keys.
 
 ## FAQ
@@ -266,6 +267,7 @@ Open <http://localhost:8000/app/> for the app or <http://localhost:8000/> for th
 ├─ guide/                      AI setup guide
 ├─ skill/                      Drawing skill for agents
 ├─ demos/                      Exported example pages
+├─ stat.html · js/stat.js      Visit statistics (isolated)
 └─ notice.json                 Online notices and latest versions
 ```
 
