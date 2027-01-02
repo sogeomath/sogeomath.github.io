@@ -71,7 +71,7 @@
     }
     /** 使用说明；all：从铃铛点开的，最新通知放在上面 */
     function show(first, all) {
-      const top = N && all ? N.view(true) : [], G = (N && N.guide()) || {}, own = (G.say || []).filter((x) => !x.includes(QQ)), say = own.length ? own : ['目前实测：豆包、千问这些 AI 应用画图可能不准确，画的时间长，结果也不稳定。', '请尽快接入 API，在网页里直接画图，还能用 AI 笔等功能。'];
+      const top = N && all ? N.view(true) : [], G = (N && N.guide()) || {}, own = (G.say || []).filter((x) => !x.includes(QQ) && !x.includes('常数在尝数')), say = own.length ? own : ['目前实测：豆包、千问这些 AI 应用画图可能不准确，画的时间长，结果也不稳定。', '请尽快接入 API，在网页里直接画图，还能用 AI 笔等功能。'];
       const inApp = UI.isApp(); // 安卓 APP、电脑版里：不提“用浏览器打开”和复制链接
       const out = h('div', { class: 'vw-out' }), job = Promise.resolve().then(get); let made = null; job.then((r) => { made = r; }, () => { made = { url: SITE, lost: 0 }; });
       const btn = h('button', { class: 'btn tip-copy', onclick: async () => { const r = made || (await job.catch(() => ({ url: SITE, lost: 0 }))); await copy(r.url, out); if (r.lost) out.append(h('div', { class: 'note' }, '题目照片有 ' + r.lost + ' 张，放不进链接，图不受影响。')); } }, '复制链接');
