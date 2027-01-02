@@ -40,6 +40,9 @@
 
   // ================================================================ 欢迎提示
   const CAME = 'sogeo.came', get0 = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set0 = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* 存不了，下次还会提示 */ } };
+  const QQ = '1106992101', BILI = 'https://space.bilibili.com/3546799715387789';
+  /** 官方 QQ 群，点一下复制群号 */
+  const group = () => { const t = h('span', { class: 'qq-c' }, '复制群号'); return h('button', { type: 'button', class: 'tip-qq', 'aria-label': '官方 QQ 群 ' + QQ + '，点一下复制群号', onclick: async () => { const box = h('div'); await copy(QQ, box); t.textContent = box.querySelector('textarea') ? '请手动记一下' : '已复制'; setTimeout(() => { t.textContent = '复制群号'; }, 2500); } }, h('span', null, h('small', null, '官方 QQ 群'), h('b', null, QQ)), t); };
   const KEY = 'sogeo.tip2'; // 公告有大改动就换个名字，点过“不再提醒”的人也会再看到一次
   const BELL = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4z" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 21.2a2.3 2.3 0 0 0 4 0M12 5V3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
   /** get(): 返回 { url, lost }，要复制的链接（有公网链接就是当前网址，否则把图装进链接；空画布是官网） */
@@ -68,7 +71,7 @@
     }
     /** 使用说明；all：从铃铛点开的，最新通知放在上面 */
     function show(first, all) {
-      const top = N && all ? N.view(true) : [], G = (N && N.guide()) || {}, say = G.say && G.say.length ? G.say : ['目前实测：豆包、千问这些 AI 应用画图可能不准确，画的时间长，结果也不稳定。', '请尽快接入 API，在网页里直接画图，还能用 AI 笔等功能。'];
+      const top = N && all ? N.view(true) : [], G = (N && N.guide()) || {}, own = (G.say || []).filter((x) => !x.includes(QQ)), say = own.length ? own : ['目前实测：豆包、千问这些 AI 应用画图可能不准确，画的时间长，结果也不稳定。', '请尽快接入 API，在网页里直接画图，还能用 AI 笔等功能。'];
       const inApp = UI.isApp(); // 安卓 APP、电脑版里：不提“用浏览器打开”和复制链接
       const out = h('div', { class: 'vw-out' }), job = Promise.resolve().then(get); let made = null; job.then((r) => { made = r; }, () => { made = { url: SITE, lost: 0 }; });
       const btn = h('button', { class: 'btn tip-copy', onclick: async () => { const r = made || (await job.catch(() => ({ url: SITE, lost: 0 }))); await copy(r.url, out); if (r.lost) out.append(h('div', { class: 'note' }, '题目照片有 ' + r.lost + ' 张，放不进链接，图不受影响。')); } }, '复制链接');
@@ -78,9 +81,10 @@
         h('p', null, G.hello || '图可以转、可以拖，截面、翻折、动点都能自己动手试。'),
         h('p', { class: 'tip-bell', html: BELL + '<span>关掉以后还想看，点顶上的铃铛。</span>' }),
         h('div', { class: 'tip-say' }, say.map((x) => h('b', null, x)), SG.guideLink()),
+        group(),
         h('a', { class: 'tip-site', href: SITE, target: '_blank', rel: 'noopener' }, h('small', null, inApp ? '官网（点这里，用浏览器打开）' : '官网（点这里进入）'), h('b', null, 'sogeomath.github.io')),
         inApp ? null : h('b', { class: 'tip-big' }, '请尽量用浏览器打开，记住上面的官网地址。'),
-        inApp ? null : h('p', null, '如果你现在是在豆包、微信这类应用里打开的，编辑、下载、全屏可能用不了。点下面的按钮复制链接，粘到手机或电脑的浏览器里打开，当前的图也会一起过去。已经在浏览器里的不用管。'), inApp ? null : btn, out, N ? N.version() : null),
+        inApp ? null : h('p', null, '如果你现在是在豆包、微信这类应用里打开的，编辑、下载、全屏可能用不了。点下面的按钮复制链接，粘到手机或电脑的浏览器里打开，当前的图也会一起过去。已经在浏览器里的不用管。'), inApp ? null : btn, out, h('p', { class: 'tip-bili' }, '哔哩哔哩：', h('a', { href: BILI, target: '_blank', rel: 'noopener' }, '常数在尝数')), N ? N.version() : null),
       [{ label: '不再提醒', onClick: (close) => { set0(KEY, 'no'); close(1); return false; } }, { label: '确认', primary: true, value: 1 }]); if (N && all) N.mark();
       p.then(() => tuck(box, first));
     }

@@ -1,8 +1,48 @@
 {
-  "notices": [],
-  "guide": { "hello": "", "say": [] },
+  "notices": [
+    {
+      "id": "2027-01-02-qq",
+      "title": "官方 QQ 群：1106992101",
+      "date": "1月2日",
+      "pop": true,
+      "text": [
+        "用的时候有问题、有建议，都可以进群说。",
+        "打开 QQ，搜这个群号就能加。"
+      ]
+    }
+  ],
+  "guide": {
+    "hello": "",
+    "say": [
+      "目前实测：豆包、千问这些 AI 应用画图可能不准确，画的时间长，结果也不稳定。",
+      "请尽快接入 API，在网页里直接画图，还能用 AI 笔等功能。",
+      "官方 QQ 群：1106992101"
+    ]
+  },
   "app": {
-    "apk": { "version": "2.0.7", "text": "", "links": [{ "text": "下载安卓版", "url": "https://4ksgnmykjwhx3.doubaoapps.com/app/app_17hhnb1mw5u/download/share-spaces/XPJRBY/files/31b24ce1-0a45-4aea-be70-6922dc90512e/download" }] },
-    "win": { "version": "2.0.3", "text": "", "links": [{ "text": "下载安装版", "url": "https://4ksgnmykjwhx3.doubaoapps.com/app/app_17hhnb1mw5u/download/share-spaces/XPJRBY/files/e77b8de6-e2a3-46ca-aef1-473b637c9f1f/download" }, { "text": "下载免安装版", "url": "https://4ksgnmykjwhx3.doubaoapps.com/app/app_17hhnb1mw5u/download/share-spaces/XPJRBY/files/4b803d5a-fad1-41fc-8fe2-cf3177540e18/download" }] }
+    "apk": {
+      "version": "2.0.7",
+      "text": "",
+      "links": [
+        {
+          "text": "下载安卓版",
+          "url": "https://4ksgnmykjwhx3.doubaoapps.com/app/app_17hhnb1mw5u/download/share-spaces/XPJRBY/files/31b24ce1-0a45-4aea-be70-6922dc90512e/download"
+        }
+      ]
+    },
+    "win": {
+      "version": "2.0.3",
+      "text": "",
+      "links": [
+        {
+          "text": "下载安装版",
+          "url": "https://4ksgnmykjwhx3.doubaoapps.com/app/app_17hhnb1mw5u/download/share-spaces/XPJRBY/files/e77b8de6-e2a3-46ca-aef1-473b637c9f1f/download"
+        },
+        {
+          "text": "下载免安装版",
+          "url": "https://4ksgnmykjwhx3.doubaoapps.com/app/app_17hhnb1mw5u/download/share-spaces/XPJRBY/files/4b803d5a-fad1-41fc-8fe2-cf3177540e18/download"
+        }
+      ]
+    }
   }
 }
