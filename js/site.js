@@ -33,7 +33,7 @@
   const tabs = $$('[data-demo]'); function pick(b) { const live = !!$('iframe', frame); demo = b.dataset.demo; for (const t of tabs) { t.setAttribute('aria-selected', t === b); t.tabIndex = t === b ? 0 : -1; } $('#demo-p').textContent = L.demo[demo]; $('#demo-open').href = 'demos/' + demo + '.html'; if (live) run(); else { const i = $('#play img'); i.src = 'assets/demo-' + demo + '.webp'; $('#play source').srcset = 'assets/demo-' + demo + '-m.webp'; i.alt = L.demo[demo]; } }
   tabs.forEach((b, i) => { b.tabIndex = i ? -1 : 0; b.addEventListener('click', () => pick(b)); b.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); pick(n); } }); });
   // ------------------------------------------------------------ 下载：照常下载，同时说明怎么装、没反应怎么办
-  const dlg = $('#dl'), UA = navigator.userAgent, inBox = /MicroMessenger|QQ\/|QQBrowser\/.*MQQ|DingTalk|Lark|Feishu|; wv\)/i.test(UA), apple = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1), TAG = { apk: 'tag/v2.0.5', setup: 'tag/win-v2.0.2', portable: 'tag/win-v2.0.2' };
+  const dlg = $('#dl'), UA = navigator.userAgent, inBox = /MicroMessenger|QQ\/|QQBrowser\/.*MQQ|DingTalk|Lark|Feishu|; wv\)/i.test(UA), apple = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1), TAG = { apk: 'tag/v2.0.5', setup: 'tag/win-v2.0.3', portable: 'tag/win-v2.0.3' };
   for (const a of $$('[data-dl]')) a.addEventListener('click', (e) => {
     const k = a.dataset.dl, D = L.dl, no = apple && k === 'apk', stop = inBox || no; if (stop) e.preventDefault();
     $('#dl-t').textContent = no ? D.web : inBox ? D.boxed : D.going(D.name[k]);

@@ -3,6 +3,6 @@
   "guide": { "hello": "", "say": [] },
   "app": {
     "apk": { "version": "2.0.5", "text": "", "links": [{ "text": "下载安卓版", "url": "https://4ksgnmykjwhx3.doubaoapps.com/app/app_17hhnb1mw5u/download/share-spaces/XPJRBY/files/5cc25662-2eae-4b77-b7f3-10c74aabfe30/download" }] },
-    "win": { "version": "2.0.2", "text": "", "links": [{ "text": "下载安装版", "url": "https://4ksgnmykjwhx3.doubaoapps.com/app/app_17hhnb1mw5u/download/share-spaces/XPJRBY/files/c3d8be3f-a9b3-426e-aa35-388703094b5b/download" }, { "text": "下载免安装版", "url": "https://4ksgnmykjwhx3.doubaoapps.com/app/app_17hhnb1mw5u/download/share-spaces/XPJRBY/files/aa433bb1-56a3-402e-abde-11052a4d30fb/download" }] }
+    "win": { "version": "2.0.3", "text": "", "links": [{ "text": "下载安装版", "url": "https://4ksgnmykjwhx3.doubaoapps.com/app/app_17hhnb1mw5u/download/share-spaces/XPJRBY/files/e77b8de6-e2a3-46ca-aef1-473b637c9f1f/download" }, { "text": "下载免安装版", "url": "https://4ksgnmykjwhx3.doubaoapps.com/app/app_17hhnb1mw5u/download/share-spaces/XPJRBY/files/4b803d5a-fad1-41fc-8fe2-cf3177540e18/download" }] }
   }
 }
