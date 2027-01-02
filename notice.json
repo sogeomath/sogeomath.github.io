@@ -1,6 +1,23 @@
 {
   "notices": [
     {
+      "id": "2027-01-02-pen",
+      "title": "试试 AI 笔",
+      "date": "1月2日",
+      "until": "2027-01-02",
+      "pop": true,
+      "text": [
+        "在画板上手写一句要求，比如“取出截面”，AI 就照着画出来。",
+        "要先接入 API 才能用，不会接的话点下面看教程。"
+      ],
+      "links": [
+        {
+          "text": "看接入教程",
+          "url": "https://sogeomath.github.io/guide/"
+        }
+      ]
+    },
+    {
       "id": "2027-01-02-welcome-2",
       "title": "欢迎使用新版 Sogeo",
       "date": "1月2日",
