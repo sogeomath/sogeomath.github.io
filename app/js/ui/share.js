@@ -39,34 +39,50 @@
   const ready = () => { const b = document.getElementById('boot'); if (!b) return; const off = () => { b.classList.add('off'); setTimeout(() => b.remove(), 320); }; if (window.SG_SPLASH) window.SG_SPLASH(off); else off(); };
 
   // ================================================================ 欢迎提示
+  const CAME = 'sogeo.came', get0 = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set0 = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* 存不了，下次还会提示 */ } };
   const KEY = 'sogeo.tip2'; // 公告有大改动就换个名字，点过“不再提醒”的人也会再看到一次
   const BELL = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4z" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 21.2a2.3 2.3 0 0 0 4 0M12 5V3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
   /** get(): 返回 { url, lost }，要复制的链接（有公网链接就是当前网址，否则把图装进链接；空画布是官网） */
   function welcome(get) {
     if (window.SG_PREFIX === 'sgskill.') return;
-    const bell = h('button', { id: 'bell', title: '公告：使用提醒、接入 AI 的教程', 'aria-label': '公告', html: BELL + '<span>公告</span>', onclick: () => { const b = document.getElementById('bell-tip'); if (b) b.remove(); show(); } });
+    const bell = h('button', { id: 'bell', title: '公告：使用提醒、接入 AI 的教程', 'aria-label': '公告', html: BELL + '<span>公告</span>', onclick: () => { const b = document.getElementById('bell-tip'); if (b) b.remove(); show(false, true); } });
     const bar = document.querySelector('#topbar .tail') || document.querySelector('#topbar .group:last-child'); if (bar && !document.getElementById('bell')) bar.prepend(bell);
-    try { if (localStorage.getItem(KEY) === 'no') return; } catch (e) { /* 读不了就照常提示 */ }
+    // 联网通知：有没看过的，铃铛亮红点。导出的网页里没有 SG.Notice，只有使用说明
+    const N = SG.Notice, dot = () => { const on = N.unread().any; bell.classList.toggle('new', on); bell.setAttribute('aria-label', on ? '公告，有新通知' : '公告'); };
+    if (N) { N.onChange(dot); dot(); N.start(); }
+    const muted = get0(KEY) === 'no', came = muted || get0(CAME) === '1';
+    if (muted && !N) return;
     try { if (window.parent !== window && window.parent.location.origin === location.origin) return; } catch (e) { /* 在别人的网页里：照常提示 */ }
     if (navigator.webdriver && !window.SG_TIP) return; // 程序自动打开检查时不挡
-    later(); function later() {
+    // 每次打开最多弹一个：新来的先看使用说明；来过的，有要紧的新通知就弹通知，没有才轮到使用说明
+    if (N && came) N.wait(2200).then(later); else later();
+    function later() {
       if ((window.SG_SPLASH && document.getElementById('boot')) || !document.getElementById('modal').classList.contains('hidden')) { setTimeout(later, window.SG_SPLASH ? 120 : 400); return; } // 别的对话框关掉以后再出来
-      show(true);
+      if (N && came && N.unread().pop) news(); else if (!muted) { set0(CAME, '1'); show(true); }
     }
-    function show(first) {
+    function news() {
+      let box = null; const body = h('div', { class: 'tip' }, N.view()); setTimeout(() => { box = document.querySelector('#modal .modal-box').getBoundingClientRect(); }, 250);
+      const p = UI.modal('新通知', body, [{ label: '查看使用说明', value: 'guide' }, { label: '知道了', primary: true, value: 1 }]);
+      document.querySelector('#modal .modal-box').classList.add('tip-box'); N.mark();
+      p.then((v) => (v === 'guide' ? show() : tuck(box)));
+    }
+    /** 使用说明；all：从铃铛点开的，最新通知放在上面 */
+    function show(first, all) {
+      const top = N && all ? N.view(true) : [], G = (N && N.guide()) || {}, say = G.say && G.say.length ? G.say : ['目前实测：豆包、千问这些 AI 应用画图可能不准确，画的时间长，结果也不稳定。', '请尽快接入 API，在网页里直接画图，还能用 AI 笔等功能。'];
       const inApp = UI.isApp(); // 安卓 APP、电脑版里：不提“用浏览器打开”和复制链接
       const out = h('div', { class: 'vw-out' }), job = Promise.resolve().then(get); let made = null; job.then((r) => { made = r; }, () => { made = { url: SITE, lost: 0 }; });
       const btn = h('button', { class: 'btn tip-copy', onclick: async () => { const r = made || (await job.catch(() => ({ url: SITE, lost: 0 }))); await copy(r.url, out); if (r.lost) out.append(h('div', { class: 'note' }, '题目照片有 ' + r.lost + ' 张，放不进链接，图不受影响。')); } }, '复制链接');
       setTimeout(() => document.querySelector('#modal .modal-box').classList.add('tip-box'));
       let box = null; setTimeout(() => { box = document.querySelector('#modal .modal-box').getBoundingClientRect(); }, 250);
-      UI.modal('欢迎使用 Sogeo 立体几何绘图器', h('div', { class: 'tip' },
-        h('p', null, '图可以转、可以拖，截面、翻折、动点都能自己动手试。'),
+      const p = UI.modal(top.length ? '公告' : '欢迎使用 Sogeo 立体几何绘图器', h('div', { class: 'tip' }, top, top.length ? h('h4', { class: 'nt-h' }, '使用说明') : null,
+        h('p', null, G.hello || '图可以转、可以拖，截面、翻折、动点都能自己动手试。'),
         h('p', { class: 'tip-bell', html: BELL + '<span>关掉以后还想看，点顶上的铃铛。</span>' }),
-        h('div', { class: 'tip-say' }, h('b', null, '目前实测：豆包、千问这些 AI 应用画图可能不准确，画的时间长，结果也不稳定。'), h('b', null, '请尽快接入 API，在网页里直接画图，还能用 AI 笔等功能。'), SG.guideLink()),
+        h('div', { class: 'tip-say' }, say.map((x) => h('b', null, x)), SG.guideLink()),
         h('a', { class: 'tip-site', href: SITE, target: '_blank', rel: 'noopener' }, h('small', null, inApp ? '官网（点这里，用浏览器打开）' : '官网（点这里进入）'), h('b', null, 'sogeomath.github.io')),
         inApp ? null : h('b', { class: 'tip-big' }, '请尽量用浏览器打开，记住上面的官网地址。'),
-        inApp ? null : h('p', null, '如果你现在是在豆包、微信这类应用里打开的，编辑、下载、全屏可能用不了。点下面的按钮复制链接，粘到手机或电脑的浏览器里打开，当前的图也会一起过去。已经在浏览器里的不用管。'), inApp ? null : btn, out),
-      [{ label: '不再提醒', onClick: (close) => { try { localStorage.setItem(KEY, 'no'); } catch (e) { /* 存不了，下次还会提示 */ } close(1); return false; } }, { label: '确认', primary: true, value: 1 }]).then(() => tuck(box, first));
+        inApp ? null : h('p', null, '如果你现在是在豆包、微信这类应用里打开的，编辑、下载、全屏可能用不了。点下面的按钮复制链接，粘到手机或电脑的浏览器里打开，当前的图也会一起过去。已经在浏览器里的不用管。'), inApp ? null : btn, out, N ? N.version() : null),
+      [{ label: '不再提醒', onClick: (close) => { set0(KEY, 'no'); close(1); return false; } }, { label: '确认', primary: true, value: 1 }]); if (N && all) N.mark();
+      p.then(() => tuck(box, first));
     }
   }
   /** 关掉后缩进铃铛里，让人看到它去哪了；第一次再说一句 */
